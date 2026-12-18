@@ -127,5 +127,33 @@
           )
         ];
       };
+      nixosConfigurations.workstation = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          disko.nixosModules.disko
+          sops-nix.nixosModules.sops
+          ./workstation/configuration.nix
+          ./workstation/hardware-configuration.nix
+          ./common/generic.nix
+          ./common/pkgs.nix
+          comin.nixosModules.comin
+          (
+            { ... }:
+            {
+              services.comin = {
+                enable = true;
+                hostname = "workstation";
+                remotes = [
+                  {
+                    name = "origin";
+                    url = "https://github.com/grendel71/nix-deployments.git";
+                    branches.main.name = "main";
+                  }
+                ];
+              };
+            }
+          )
+        ];
+      };
     };
 }
