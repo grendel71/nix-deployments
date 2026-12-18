@@ -5,11 +5,37 @@
     ...
 }:
 let
-    llamaCuda = pkgs.llama-cpp.override {
+    # nixpkgs' llama-cpp (b9190) predates Qwen4 support (ggml-org/llama.cpp#33626,
+    # merged 2026-12-03), so build a release that has it.
+    llamaCuda = (pkgs.llama-cpp.override {
         cudaSupport = true;
         # CUDA 13 drops Pascal (GTX 1070 = sm_61); stay on 12.x
         cudaPackages = pkgs.cudaPackages_12;
-    };
+    }).overrideAttrs (old: rec {
+        version = "1.2.0";
+        src = pkgs.fetchFromGitHub {
+            owner = "ggml-org";
+            repo = "llama.cpp";
+            tag = "v${version}";
+            hash = "sha256-dxhLLqhme7PI0HYjNCG+wWHeNPHSSjJqzazTp1inWiw=";
+            leaveDotGit = true;
+            postFetch = old.src.postFetch;
+        };
+        # Release 1.2.0 moved the web UI to ui/ (monorepo) and builds it only
+        # with LLAMA_BUILD_UI (default OFF), so drop nixpkgs' npm UI build.
+        npmDeps = null;
+        npmDepsHash = null;
+        nativeBuildInputs = builtins.filter
+            (p: !(lib.hasInfix "npm-config-hook" (p.name or "")) && (p.pname or "") != "nodejs")
+            old.nativeBuildInputs;
+        # 1.2.0's CUDA backend includes nvml.h
+        buildInputs = old.buildInputs ++ [ pkgs.cudaPackages_12.cuda_nvml_dev ];
+        # LLAMA_BUILD_NUMBER must be an integer (nixpkgs passes the version)
+        cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=1020" ];
+        preConfigure = ''
+            prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=$(cat COMMIT)"
+        '';
+    });
 in
 {
     nixpkgs.config = {
@@ -29,7 +55,7 @@ in
     services.llama-cpp = {
         enable = true;
         package = llamaCuda;
-        model = "/var/lib/llama-cpp/models/model.gguf";
+        model = "/var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
         host = "0.0.0.0";
         port = 8080;
         openFirewall = true;
@@ -37,7 +63,13 @@ in
             "-ngl" "99"
             "--split-mode" "layer"
             "--tensor-split" "1,1"
-            "-c" "8192"
+            "-c" "32768"
+            "-ctk" "q8_0" "-ctv" "q8_0"
+            "-fa" "on"
+            "--jinja"
+            "--alias" "qwen4-35b"
+            "--cache-reuse" "256"
+            "--cache-ram" "8192"
         ];
     };
 
