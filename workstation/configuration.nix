@@ -7,56 +7,43 @@
 }@args:
 {
   imports = [
-    ./disk-config.nix
+    ./desktop.nix
     ./nvidia.nix
     ./llama.nix
   ];
-  boot.loader.grub = {
-    # no need to set devices, disko will add all devices that have a EF02 partition to the list already
-    # devices = [ ];
-    efiSupport = true;
-    efiInstallAsRemovable = true;
-  };
+
+  # Matches the installed node (UEFI, systemd-boot on its existing ESP).
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
   system.stateVersion = "26.05";
 
   networking.hostName = "workstation";
 
-  #networking.networkmanager.dhcp = "dhcpcd";
+  # The node gets 192.168.1.156 via DHCP on enp34s0 (NetworkManager,
+  # enabled in common/generic.nix); no static config so it stays reachable.
 
   sops.age.keyFile = "/etc/nixos/age.agekey";
-
-  networking = {
-    interfaces = {
-      enp34s0.ipv4.addresses = [
-        {
-          address = "192.168.1.156";
-          prefixLength = 24;
-        }
-      ];
-
-    };
-    defaultGateway = {
-      address = "192.168.1.1";
-      interface = "enp34s0";
-    };
-  };
 
   services.openssh = {
     enable = true;
     openFirewall = true;
     settings = {
-      PermitRootLogin = "no";
+      PermitRootLogin = "prohibit-password";
       PasswordAuthentication = false;
     };
   };
 
   security.sudo.wheelNeedsPassword = false;
 
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIfsl37+JcWrenYNk12EMKzFWTqBQC9i2j6OlGF20W/5 blau@blau-pc"
+  ];
+
   users.users.blau = {
     isNormalUser = true;
     home = "/home/blau";
-    description = "blau admin";
+    description = "blau";
     extraGroups = [
       "wheel"
       "networkmanager"
