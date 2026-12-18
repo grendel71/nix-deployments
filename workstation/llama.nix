@@ -36,8 +36,42 @@ let
             prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=$(cat COMMIT)"
         '';
     });
+    # Measured on 2x GTX 1070 (8 GB each), IQ3_XXS, q8_0/q4_0 KV cache.
+    # Experts moved to RAM (-ncmoe / -ot) free VRAM for context but cost speed.
+    #   profile  ctx     gen t/s  prompt t/s  experts in RAM
+    #   fast     32K     ~37      ~820        none
+    #   long     128K    ~24-28   ~350        layers 38-39
+    #   xl       256K    ~16-17   ~155        layers 0-5, 34-39
+    #   full     1M      ~7-8     ~20         all (-cmoe), q4_0 KV
+    commonFlags = [
+        "-ngl" "99" "--split-mode" "layer" "--tensor-split" "1,1"
+        "-fa" "on" "--jinja" "--alias" "qwen4-35b"
+        "--cache-reuse" "256" "--cache-ram" "8192"
+    ];
+    profiles = {
+        fast = [ "-c" "32768" "-ub" "512" "-ctk" "q8_0" "-ctv" "q8_0" ];
+        long = [
+            "-c" "131072" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0"
+            "-ot" "blk\\.3[8-9]\\.ffn_.*_exps\\.=CPU"
+        ];
+        xl = [
+            "-c" "262144" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0"
+            "-ncmoe" "6" "-ot" "blk\\.3[4-9]\\.ffn_.*_exps\\.=CPU"
+        ];
+        full = [
+            "-c" "1048576" "-ub" "64" "-b" "512" "-ctk" "q4_0" "-ctv" "q4_0"
+            "--cpu-moe"
+        ];
+    };
 in
 {
+    options.workstation.llama.profile = lib.mkOption {
+        type = lib.types.enum [ "fast" "long" "xl" "full" ];
+        default = "full";
+        description = "Context/speed tradeoff for llama-server; see table in llama.nix.";
+    };
+
+    config = {
     nixpkgs.config = {
         allowUnfree = true;
         # GTX 1070 = compute capability 6.1; avoids building for every arch
@@ -59,18 +93,7 @@ in
         host = "0.0.0.0";
         port = 8080;
         openFirewall = true;
-        extraFlags = [
-            "-ngl" "99"
-            "--split-mode" "layer"
-            "--tensor-split" "1,1"
-            "-c" "32768"
-            "-ctk" "q8_0" "-ctv" "q8_0"
-            "-fa" "on"
-            "--jinja"
-            "--alias" "qwen4-35b"
-            "--cache-reuse" "256"
-            "--cache-ram" "8192"
-        ];
+        extraFlags = commonFlags ++ profiles.${config.workstation.llama.profile};
     };
 
     systemd.services.llama-cpp.serviceConfig = {
@@ -86,4 +109,5 @@ in
         llamaCuda
         pkgs.nvtopPackages.nvidia
     ];
+    };
 }
