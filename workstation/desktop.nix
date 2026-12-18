@@ -36,5 +36,5 @@
   };
 
   programs.firefox.enable = true;
-  environment.systemPackages = [ pkgs.kdePackages.kate ];
+  environment.systemPackages = [ pkgs.kdePackages.kate  pkgs.tmux];
 }
