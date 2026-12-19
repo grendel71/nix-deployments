@@ -1,0 +1,19 @@
+{
+  "label": "llama-cpp-agent",
+  "url": "http://192.168.1.156:8080",
+  "model": "qwen4-35b",
+  "started": "2026-12-19T21:59:25.144266+00:00",
+  "decode_tps": [
+    37.489403691435754,
+    37.474140058417284,
+    37.36911897793698
+  ],
+  "decode_tps_median": 37.474140058417284,
+  "prompt_tokens": 8249,
+  "prompt_tps": 711.0513621473631,
+  "prompt_ttft_s": 11.618151972000305,
+  "parallel2_tps_total": 56.74213841119006,
+  "prefix_reuse_ttft_s": 0.14748793200033106,
+  "prefix_cold_ttft_s": 6.154189712000516,
+  "errors": []
+}

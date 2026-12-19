@@ -1,0 +1,138 @@
+import json
+import socket
+import tempfile
+import threading
+import unittest
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from qwen_bench import build_prompt, main, stream_chat
+
+
+@contextmanager
+def fake_server(deltas=5, usage=True, timings=None, reject=None):
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            requests.append((self.path, self.headers.get("Authorization"), payload))
+            if reject and reject in payload:
+                self.send_error(400, f"Unsupported parameter: {reject}")
+                return
+
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            for _ in range(deltas):
+                self.send_chunk({"choices": [{"delta": {"content": "word"}}]})
+            if usage:
+                self.send_chunk({
+                    "choices": [],
+                    "usage": {"prompt_tokens": 42, "completion_tokens": 5},
+                })
+            if timings is not None:
+                self.send_chunk({"choices": [], "timings": timings})
+            self.wfile.write(b"data: [DONE]\n\n")
+
+        def send_chunk(self, chunk):
+            self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+            self.wfile.flush()
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}", requests
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+class QwenBenchTests(unittest.TestCase):
+    messages = [{"role": "user", "content": "Hi"}]
+
+    def run_cli(self, url, *flags):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "results" / "bench.json"
+            status = main(["--url", url, "--model", "test-model", "--label", "test",
+                           "--out", str(out), *flags])
+            return status, json.loads(out.read_text())
+
+    def test_build_prompt_nonce_first_line(self):
+        self.assertEqual(build_prompt(1000, "abc").splitlines()[0], "abc")
+        self.assertNotEqual(build_prompt(1000, "abc"), build_prompt(1000, "def"))
+
+    def test_build_prompt_length(self):
+        self.assertTrue(3500 <= len(build_prompt(1000, "x")) <= 4500)
+
+    def test_stream_chat_reads_usage(self):
+        with fake_server() as (url, requests):
+            result = stream_chat(url, "test-model", self.messages, 10, api_key="test-key")
+        self.assertEqual(result["completion_tokens"], 5)
+        self.assertEqual(result["prompt_tokens"], 42)
+        self.assertLessEqual(result["ttft_s"], result["total_s"])
+        self.assertEqual(requests, [("/v1/chat/completions", "Bearer test-key", {
+            "model": "test-model", "messages": self.messages, "max_tokens": 10,
+            "stream": True, "stream_options": {"include_usage": True},
+            "temperature": 0, "reasoning_effort": "off",
+        })])
+
+    def test_stream_chat_falls_back_to_delta_count(self):
+        with fake_server(deltas=7, usage=False) as (url, _):
+            result = stream_chat(url, "test-model", self.messages, 10)
+        self.assertEqual(result["completion_tokens"], 7)
+
+    def test_stream_chat_falls_back_to_llama_cpp_timings(self):
+        timings = {"prompt_n": 41, "predicted_n": 9, "prompt_per_second": 600.0}
+        with fake_server(usage=False, timings=timings) as (url, _):
+            result = stream_chat(url, "test-model", self.messages, 10)
+        self.assertEqual(result["completion_tokens"], 9)
+        self.assertEqual(result["prompt_tokens"], 41)
+        self.assertEqual(result["timings"], timings)
+
+    def test_cli_writes_all_keys(self):
+        with fake_server(timings={"prompt_per_second": 600.0}) as (url, requests):
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertEqual(status, 0)
+        self.assertEqual(result.keys(), {
+            "label", "url", "model", "started", "decode_tps", "decode_tps_median",
+            "prompt_tokens", "prompt_tps", "prompt_ttft_s", "parallel2_tps_total",
+            "prefix_reuse_ttft_s", "prefix_cold_ttft_s", "errors",
+        })
+        self.assertEqual(len(result["decode_tps"]), 3)
+        self.assertIsNone(result["parallel2_tps_total"])
+        self.assertEqual(result["prompt_tps"], 600.0)
+        self.assertEqual(result["errors"], [])
+        payloads = [payload for _, _, payload in requests]
+        self.assertEqual([payload["max_tokens"] for payload in payloads],
+                         [32, 256, 256, 256, 1, 1, 1])
+        prompt, cold, reuse = [payload["messages"][0]["content"] for payload in payloads[-3:]]
+        self.assertNotEqual(prompt.splitlines()[0], cold.splitlines()[0])
+        self.assertEqual(cold, reuse)
+
+    def test_cli_retries_without_rejected_field(self):
+        for field in ("reasoning_effort", "stream_options"):
+            with self.subTest(field=field):
+                with fake_server(reject=field) as (url, requests):
+                    status, result = self.run_cli(url, "--skip-parallel")
+                self.assertEqual(status, 0)
+                self.assertTrue(any(field in error for error in result["errors"]))
+                self.assertIn(field, requests[0][2])
+                self.assertNotIn(field, requests[1][2])
+
+    def test_unreachable_server_records_error(self):
+        with socket.socket() as closed_port:
+            closed_port.bind(("127.0.0.1", 0))
+            url = f"http://127.0.0.1:{closed_port.getsockname()[1]}"
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertNotEqual(status, 0)
+        self.assertTrue(result["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()
