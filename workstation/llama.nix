@@ -39,6 +39,7 @@ let
     # Measured on 2x GTX 1070 (8 GB each), IQ3_XXS, q8_0/q4_0 KV cache.
     # Experts moved to RAM (-ncmoe / -ot) free VRAM for context but cost speed.
     #   profile  ctx     gen t/s  prompt t/s  experts in RAM
+    #   agent    64K     ~33-37   ~680        none   (default; best for coding agents)
     #   fast     32K     ~37      ~820        none
     #   long     128K    ~24-28   ~350        layers 38-39
     #   xl       256K    ~16-17   ~155        layers 0-5, 34-39
@@ -49,6 +50,7 @@ let
         "--cache-reuse" "256" "--cache-ram" "8192"
     ];
     profiles = {
+        agent = [ "-c" "65536" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0" ];
         fast = [ "-c" "32768" "-ub" "512" "-ctk" "q8_0" "-ctv" "q8_0" ];
         long = [
             "-c" "131072" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0"
@@ -66,8 +68,8 @@ let
 in
 {
     options.workstation.llama.profile = lib.mkOption {
-        type = lib.types.enum [ "fast" "long" "xl" "full" ];
-        default = "full";
+        type = lib.types.enum [ "agent" "fast" "long" "xl" "full" ];
+        default = "agent";
         description = "Context/speed tradeoff for llama-server; see table in llama.nix.";
     };
 
