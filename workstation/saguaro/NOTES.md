@@ -153,7 +153,13 @@ python3 workstation/bench/qwen_bench.py --url http://127.0.0.1:8090 \
 | MTP on | 45.11 | 470.2 | 59.22 | 8.92 / 0.81 |
 | MTP off | 37.38 | 491.1 | 48.86 | 8.41 / 0.83 |
 
-Both stock harness attempts stopped with `decode 1: short decode sample: 32 of 256 tokens (server stopped early)`. Both compatibility reruns completed with empty error lists. MTP improved UD decode by 20.7% and aggregate parallel throughput by 21.2%. UD with MTP was 20.5% faster in decode than the llama.cpp baseline and 33.6% slower on the 8K prompt. The model quant also differs from the baseline's GSQ-RCO file.
+Both stock harness attempts stopped with `decode 1: short decode sample: 32 of 256 tokens (server stopped early)`. Both compatibility reruns completed with empty error lists. The MTP-on arm measured 20.7% higher UD decode and 21.2% higher aggregate parallel throughput than the MTP-off arm. These deltas compare two measured configurations and are not the effect of drafting alone. The arms did not start from equal conditions:
+
+- **Expert profiles:** `compat-config.py` copied the stock run's saved profile, which holds rankings learned during the stock runs. `configure-compat-arms.sh` replaced only the MTP-on profiles with fresh fill-only rankings, so the MTP-off arm started with learned rankings.
+- **GPU1 expert cache:** 2,238 slots with MTP on and 2,606 with MTP off, because the drafter takes VRAM.
+- **Prefill chunk:** the automatic chunk was 7,936 tokens with MTP on and 8,192 with MTP off (`saguaro-ud-iq3_xxs-compat-mtp.log:109,136-138`, `saguaro-ud-iq3_xxs-compat.log:97,124`).
+
+A clean attribution would need byte-identical fresh profile seeds for both arms. The comparisons against the llama.cpp baseline don't depend on this A/B. UD with MTP was 20.5% faster in decode than the llama.cpp baseline and 33.6% slower on the 8K prompt. The model quant also differs from the baseline's GSQ-RCO file.
 
 ### Saguaro's native benchmark
 
@@ -180,3 +186,9 @@ The native output is in `/var/lib/saguaro/src/saguaro-bench.txt`. Its parallel r
 ### Restore
 
 The native benchmark released both GPUs. The final node check ran `systemctl start llama-cpp` and waited for `curl -s http://127.0.0.1:8080/health` to return `{"status":"ok"}`. Saguaro was stopped. No OOM kill appeared in the kernel journal during the evaluation.
+
+## Run conditions and warnings
+
+- **memlock:** the processes started from the tmux/ssh session had a hard `ulimit -l` of 8192 KiB, and the engine warned about it (`native-bench.log:1-3`, `serve-saguaro-gsq-rco-iq3_xxs-compat-mtp.log`). The engine ran as root, which has CAP_IPC_LOCK, so pinning still succeeded. The GSQ-RCO run logged `8.49 GiB page-locked`, and the UD MTP run logged `9.00 GiB page-locked … mlock`. The warning did not affect the measured runs. A systemd service would set `LimitMEMLOCK=infinity`.
+- **Swap:** 0 GiB in every run (tables above).
+- **Listener:** the server warns that it listens unauthenticated on 0.0.0.0:8090. The NixOS firewall allows only ports 22 and 8080, so 8090 was reachable only through the SSH tunnel used for the benchmark.
