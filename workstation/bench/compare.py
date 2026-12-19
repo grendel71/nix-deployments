@@ -66,8 +66,16 @@ def main(argv=None) -> int:
             result = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
             if result["errors"]:
                 raise ValueError(f"benchmark reported errors: {', '.join(result['errors'])}")
-            if any(result[key] <= 0 for key in VERDICT_METRICS):
-                raise ValueError("decode and prompt throughput must be positive")
+            if not isinstance(result["label"], str) or not result["label"].strip():
+                raise ValueError("label must be a nonempty string")
+            for key, _ in METRICS:
+                value = result[key]
+                if key == "parallel2_tps_total" and value is None:
+                    continue
+                if type(value) not in (int, Decimal) or not Decimal(value).is_finite():
+                    raise ValueError(f"{key} must be a finite number")
+                if key in VERDICT_METRICS and value <= 0:
+                    raise ValueError(f"{key} must be positive")
         except (OSError, KeyError, TypeError, ValueError) as error:
             parser.error(f"{path}: {error}")
         results.append(result)

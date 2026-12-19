@@ -6,6 +6,11 @@ if (( $# > 1 )); then
     exit 2
 fi
 
+if systemctl is-active --quiet llama-cpp.service; then
+    echo "llama-cpp.service is active. Stop it and wait for both GPUs to fall below 500 MiB before launching Saguaro." >&2
+    exit 1
+fi
+
 config=${1:-/var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json}
 if [[ $config != /* ]]; then
     config=$PWD/$config

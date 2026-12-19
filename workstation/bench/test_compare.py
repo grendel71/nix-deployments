@@ -1,5 +1,7 @@
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -63,6 +65,31 @@ class CompareTests(unittest.TestCase):
         self.assertIn("| prefix reuse TTFT (s) | 0.50 | 0.50 | +0.0% | 1.00 | +100.0% |", lines)
         self.assertIn("- faster: improvement", lines)
         self.assertIn("- partial: no improvement", lines)
+
+    def test_cli_identifies_file_with_malformed_display_fields(self):
+        script = Path(__file__).with_name("compare.py")
+        with tempfile.TemporaryDirectory() as directory:
+            baseline = Path(directory) / "baseline.json"
+            baseline.write_text(json.dumps(self.baseline), encoding="utf-8")
+            candidate_path = Path(directory) / "malformed.json"
+            for field in ("label", "prefix_cold_ttft_s", "prefix_reuse_ttft_s",
+                          "parallel2_tps_total", "decode_tps_median", "prompt_tps"):
+                for problem in ("missing", "wrong type"):
+                    with self.subTest(field=field, problem=problem):
+                        candidate = self.baseline.copy()
+                        if problem == "missing":
+                            del candidate[field]
+                        else:
+                            candidate[field] = True
+                        candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+                        completed = subprocess.run(
+                            [sys.executable, str(script), str(baseline), str(candidate_path)],
+                            capture_output=True, text=True,
+                        )
+                        self.assertEqual(completed.returncode, 2, completed.stderr)
+                        self.assertIn(str(candidate_path), completed.stderr)
+                        self.assertIn(field, completed.stderr)
+                        self.assertNotIn("Traceback", completed.stderr)
 
 
 if __name__ == "__main__":

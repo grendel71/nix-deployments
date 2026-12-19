@@ -12,6 +12,8 @@ The baseline and the Saguaro GSQ-RCO MTP run used the same GSQ-RCO IQ3_XXS GGUF 
 
 The harness took the median of three greedy 256-token decodes with thinking off. Its nonce-prefixed prompt read used 8,246 to 8,251 tokens across the four runs. The verdict uses relative changes in median decode and prompt throughput. At least one must rise by 10% or more, and neither may fall by more than 10%. Parallel throughput and cold and reused prefix time to first token (TTFT) are informational. Lower TTFT is better.
 
+**All four recorded results stand.** The original client could accept an interrupted stream or a short decode without final token counts. The llama.cpp journal and the three Saguaro compatibility logs confirm three serial and two parallel 256-token completions per run, the reported 8K prompt counts and rates, and both prefix turns. Each Saguaro 256-token request finished at the length limit without cancellation. The saved records have empty error lists. The client now checks stream completion and rejects unverified early stops in measured decodes.
+
 ```sh
 python3 workstation/bench/compare.py workstation/bench/results/llama-cpp-agent.json \
   workstation/bench/results/saguaro-gsq-rco-iq3_xxs.json \

@@ -11,22 +11,42 @@ from qwen_bench import build_prompt, main, stream_chat
 
 
 @contextmanager
-def fake_server(deltas=5, usage=True, timings=None, reject=None, completion_tokens=None):
+def fake_server(deltas=5, usage=True, timings=None, reject=None, completion_tokens=None,
+                finish_reason=None, done=True, broken_decode=None, parallel_only=False):
     requests = []
+    request_lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            requests.append((self.path, self.headers.get("Authorization"), payload))
+            with request_lock:
+                requests.append((self.path, self.headers.get("Authorization"), payload))
+                request_number = len(requests)
             if reject and reject in payload:
                 self.send_error(400, f"Unsupported parameter: {reject}")
                 return
 
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
+            broken = payload["max_tokens"] == 256 and broken_decode and (
+                not parallel_only or request_number >= 6
+            )
+            if broken and broken_decode == "truncated chunk":
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                self.wfile.write(b"100\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"word\"}}]}\n\n")
+                return
             self.end_headers()
+            if broken:
+                self.send_chunk({"choices": [{"delta": {"content": "word"}}]})
+                if broken_decode == "stop":
+                    self.send_chunk({"choices": [{"delta": {}, "finish_reason": "stop"}]})
+                    self.wfile.write(b"data: [DONE]\n\n")
+                return
             for _ in range(deltas):
                 self.send_chunk({"choices": [{"delta": {"content": "word"}}]})
+            if finish_reason is not None:
+                self.send_chunk({"choices": [{"delta": {}, "finish_reason": finish_reason}]})
             if usage:
                 self.send_chunk({
                     "choices": [],
@@ -35,7 +55,8 @@ def fake_server(deltas=5, usage=True, timings=None, reject=None, completion_toke
                 })
             if timings is not None:
                 self.send_chunk({"choices": [], "timings": timings})
-            self.wfile.write(b"data: [DONE]\n\n")
+            if done:
+                self.wfile.write(b"data: [DONE]\n\n")
 
         def send_chunk(self, chunk):
             self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
@@ -126,17 +147,52 @@ class QwenBenchTests(unittest.TestCase):
                 self.assertIn(field, requests[0][2])
                 self.assertNotIn(field, requests[1][2])
 
+    def test_stream_chat_raises_for_rejected_options(self):
+        with fake_server(reject="reasoning_effort") as (url, requests):
+            with self.assertRaisesRegex(ValueError, "rejected reasoning_effort"):
+                stream_chat(url, "test-model", self.messages, 10)
+        self.assertEqual(len(requests), 1)
+
     def test_cli_rejects_short_decode_sample(self):
         with fake_server(completion_tokens=5, timings={"prompt_per_second": 600.0}) as (url, _):
             status, result = self.run_cli(url, "--skip-parallel")
         self.assertNotEqual(status, 0)
         self.assertTrue(any("decode 1" in e and "5 of 256" in e for e in result["errors"]))
 
-    def test_cli_accepts_delta_count_estimate_for_decode(self):
-        with fake_server(usage=False, timings={"prompt_per_second": 600.0}) as (url, _):
+    def test_cli_rejects_unterminated_decode(self):
+        with fake_server(broken_decode="clean EOF", timings={"prompt_per_second": 600.0}) as (url, _):
             status, result = self.run_cli(url, "--skip-parallel")
+        self.assertNotEqual(status, 0)
+        self.assertRegex(result["errors"][0], r"^decode 1: .*completion signal")
+
+    def test_cli_rejects_count_free_early_stop(self):
+        with fake_server(broken_decode="stop", timings={"prompt_per_second": 600.0}) as (url, _):
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertNotEqual(status, 0)
+        self.assertRegex(result["errors"][0], r"^decode 1: .*finish_reason='stop'")
+
+    def test_cli_accepts_stop_with_full_token_count(self):
+        with fake_server(finish_reason="stop", done=False) as (url, _):
+            status, result = self.run_cli(url)
         self.assertEqual(status, 0, result["errors"])
+
+    def test_cli_records_truncated_chunk_during_parallel_decode(self):
+        with fake_server(broken_decode="truncated chunk", parallel_only=True) as (url, _):
+            status, result = self.run_cli(url)
+        self.assertNotEqual(status, 0)
         self.assertTrue(all(tps > 0 for tps in result["decode_tps"]))
+        self.assertIsNone(result["parallel2_tps_total"])
+        self.assertRegex(result["errors"][0], r"^parallel decode: .*IncompleteRead")
+
+    def test_cli_accepts_delta_count_estimate_for_decode(self):
+        for finish_reason, done in ((None, True), ("length", False)):
+            with self.subTest(finish_reason=finish_reason, done=done):
+                with fake_server(usage=False, timings={"prompt_per_second": 600.0},
+                                 finish_reason=finish_reason, done=done) as (url, _):
+                    status, result = self.run_cli(url)
+                self.assertEqual(status, 0, result["errors"])
+                self.assertTrue(all(tps > 0 for tps in result["decode_tps"]))
+                self.assertGreater(result["parallel2_tps_total"], 0)
 
     def test_cli_errors_when_prompt_metrics_missing(self):
         with fake_server(usage=False) as (url, _):

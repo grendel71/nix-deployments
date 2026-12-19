@@ -7,8 +7,9 @@ The source at `/var/lib/saguaro/src` is Saguaro 1.3.10, pinned to `d252157acece3
 From the deployment checkout, copy the shell and script to the workstation.
 
 ```bash
-ssh root@192.168.1.156 'mkdir -p /root/saguaro /var/lib/saguaro/tmp /var/lib/saguaro/cache'
+ssh root@192.168.1.156 'mkdir -p /root/saguaro /var/lib/saguaro/{tmp,cache,eval}'
 scp workstation/saguaro/{shell.nix,build.sh} root@192.168.1.156:/root/saguaro/
+scp workstation/saguaro/run.sh workstation/saguaro/eval/*.{sh,py} root@192.168.1.156:/var/lib/saguaro/eval/
 ```
 
 On the workstation, run the build in a detached tmux session. Noninteractive SSH uses the installed tmux binary by its Nix store path.
@@ -18,7 +19,7 @@ export TMPDIR=/var/lib/saguaro/tmp XDG_CACHE_HOME=/var/lib/saguaro/cache
 tmux_bin=/nix/store/ajvll7kw423j98gc0hry86bgic4lanl5-tmux-3.6a/bin/tmux
 rm -f /var/lib/saguaro/build.exit
 "$tmux_bin" -S /var/lib/saguaro/tmux.sock new -d -s saguaro-build \
-    "bash -o pipefail -c 'nix-shell /root/saguaro/shell.nix --run \"bash /root/saguaro/build.sh\" 2>&1 | tee /var/lib/saguaro/build.log; echo \$? > /var/lib/saguaro/build.exit'"
+    "bash -o pipefail -c 'nix-shell /root/saguaro/shell.nix --run \"bash /root/saguaro/build.sh\" 2>&1 | tee /var/lib/saguaro/build-eval.log; echo \$? > /var/lib/saguaro/build.exit'"
 ```
 
 CMake and Ninja come from the node's nixpkgs. Python 3.11.15 provides `venv` and bundled pip 24.0 via `ensurepip`. Nixpkgs' separate Python 3.11 pip derivation failed evaluation because its documentation build required Sphinx 9.1.0.
@@ -27,7 +28,7 @@ The pinned `tools/build.py` reserves `src/build` for setup. `build.sh` calls its
 
 ## Engine and smoke check
 
-The build exited 0 after 8 minutes 6 seconds. The executable is `/var/lib/saguaro/src/build-eval/qfn/saguaro-qfn`, beside `libsaguaro_kq.so` and `libsaguaro_kq_tab.so`. The repeat build exited 0 with the existing objects. The CUDA compile rules contained only `compute_61` and `sm_61`.
+The evaluated executable is `/var/lib/saguaro/src/build-eval/qfn/saguaro-qfn`, beside `libsaguaro_kq.so` and `libsaguaro_kq_tab.so`. The CUDA compile rules contained only `compute_61` and `sm_61`. The historical `build.log` and `build-rerun.log` cover the earlier 8-minute 6-second build in `src/build` and its incremental repeat with existing objects. Both exited 0.
 
 Run the smoke check inside `nix-shell /root/saguaro/shell.nix` on the workstation.
 
@@ -63,27 +64,29 @@ The relevant argument parsing is in `engines/qfn/src/program/generate.cpp` of th
 - Moved to its own output directory, `/var/lib/saguaro/src/build-eval` (tools/build.py's positional build dir). `src/build` is reserved for `./saguaro.sh --setup`'s own engine and stamp, and `build.sh` no longer overrides that guard.
 - `build.sh` now refuses to build when the checkout has staged or unstaged changes to tracked files. It prints how to stash them.
 - `shell.nix` sets `NIX_ENFORCE_NO_NATIVE=0`. The first build had `-march=native` stripped by the Nix gcc wrapper ("Skipping impure flag -march=native"), so ggml's CPU backend was built without AVX2/FMA. The rebuild log has 0 such lines.
-- Rebuild: exit 0, 8:05 min, build stamp `7e308be2a17200a417095ef58ae813e3`. `--print-path` on the GSQ-RCO file still gives `compiled` / `Qwen4-35B-A3B`.
-- Warning classes in `build-engine.log` (none fatal): nvcc 128-D "loop is not reachable" (213), 611-D overloaded virtual (4), 20199-D unrecognized pragma in device code (3), gcc -Wmisleading-indentation (3), -Wmissing-field-initializers (2), ccache not found (GGML_CCACHE=OFF), Pascal target deprecation notice from CUDA 12.
+- The evaluated rebuild is in `build-eval.log`. It exited 0 after 8 minutes 5 seconds with build stamp `7e308be2a17200a417095ef58ae813e3`. `--print-path` on the GSQ-RCO file still gives `compiled` / `Qwen4-35B-A3B`.
+- The final `src/build-engine.log` recorded nvcc 128-D (213), 177-D (54), 611-D (4), 20199-D (3), 20058-D (2), 550-D (2), and 63-D (1). GCC reported `-Wmisleading-indentation` (3), `-Wunused-variable` (3), and `-Wmissing-field-initializers` (2). The log also recorded unavailable ccache (`GGML_CCACHE=OFF`) and the CUDA 12 Pascal target deprecation notice.
+- The 63-D warning is `shift count is too large` at `engines/qfn/src/kernels/cuda/qsa_select.cu:2741`. A link between this warning and the punctuation failure remains unverified.
 - The old `src/build` tree from the first build is left in place, untouched. Setup may replace it.
 
 ## Setup
 
 The workstation has 31 GiB of RAM and two 8 GiB GTX 1070s. The initial `systemctl stop llama-cpp` left GPU 0 at 3 MiB and GPU 1 at 11 MiB. All GPU runs used the pinned `build-eval/qfn/saguaro-qfn` build. The model context was 65,536 tokens with two request slots, a 22-layer split, int8 K/V, and a 32,768-cell resident K/V window.
 
+The checkout's `eval/` directory contains the helpers installed by the copy command above and snapshots of the three measured compatibility configs. Generate the working copies and their state under `/var/lib/saguaro/eval` in the steps below. The snapshots record the original settings and paths for comparison.
+
 ### Existing GSQ-RCO-IQ3_XXS
 
-The pin's import command matches catalog file sizes and hashes, so the existing GSQ-RCO quant used the Qwen4 pack builder on the two shards in place. Inside the node's Nix shell, the upstream `tools_step` installed its Python dependencies into `src/.venv` with `yes=True`. The first pack build failed because the NumPy wheel could not find `libstdc++.so.6`. The shell now includes the GCC 13 runtime library directory.
+The pin's import command matches catalog file sizes and hashes, so the existing GSQ-RCO quant used the Qwen4 pack builder on the two shards in place. Keep the original model shard and its n-gram symlink under `/var/lib/llama-cpp/models`. On the workstation, enter the Nix shell and run both helpers. `setup-gsq.sh` invokes upstream `./saguaro.sh --help` to bootstrap `src/.venv` using Python 3.11 and bundled pip. It then calls upstream `tools_step` with `yes=True` for the Python dependencies and pinned `gguf-py`, followed by the Qwen4 pack helper.
 
 ```bash
-cd /var/lib/saguaro/src
-SAGUARO_GGUF_PY="$PWD/third_party/llama.cpp/gguf-py" \
-  .venv/bin/python engines/qfn/tools/iq_pack.py \
-  --gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf \
-  --out /var/lib/saguaro/models/Qwen4-35B-A3B/pack-gsq-rco-iq3_xxs --compat-bf16
+nix-shell /root/saguaro/shell.nix
+eval_dir=/var/lib/saguaro/eval
+bash "$eval_dir/setup-gsq.sh"
+bash "$eval_dir/configure-gsq.sh"
 ```
 
-The pack indexed 761 tensors, left 201 native, and kept both source shards in place. `/var/lib/saguaro/eval/configure-gsq.sh` used upstream `write_config_qwen4` with UD-IQ3_XXS's layout settings, the GSQ-RCO pack and shards, plus the GSQ-RCO model name and direct n-gram table reads. It wrote `/var/lib/saguaro/eval/saguaro-gsq-rco-iq3_xxs.json`. The 16 GiB setup budget corresponds to `--resident-budget-gib 12` after the setup's 4 GiB allowance. The n-gram table is 20.3 GiB on disk. The explicit direct mode kept it off the pinned RAM tier. The first shard supplied the MTP draft layer.
+The shell includes GCC 13's runtime so the NumPy wheel can load `libstdc++.so.6`. The pack helper runs `iq_pack.py --compat-bf16` on the first shard and writes `/var/lib/saguaro/models/Qwen4-35B-A3B/pack-gsq-rco-iq3_xxs`. The pack indexed 761 tensors and left 201 native. `configure-gsq.sh` uses upstream `write_config_qwen4` with UD-IQ3_XXS's layout settings and the evaluated executable. It writes `/var/lib/saguaro/eval/saguaro-gsq-rco-iq3_xxs.json` with the GSQ-RCO model name, the first shard as the MTP drafter, and direct reads for the 20.3 GiB n-gram table. The 16 GiB setup budget corresponds to `--resident-budget-gib 12` after the setup's 4 GiB allowance.
 
 `/v1/models` reported `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` at 65,536 tokens. For “Reply in one short sentence: what is a lighthouse for?” the reply was 48 exclamation marks with MTP on and again with MTP off. The stock harness exited 1 on the first MTP decode with `decode 1: short decode sample: 32 of 256 tokens (server stopped early)`, after Saguaro's loop guard ended the reply.
 
@@ -97,45 +100,70 @@ The compatibility rerun used `/var/lib/saguaro/eval/saguaro-gsq-rco-iq3_xxs-comp
 
 ### Unsloth UD-IQ3_XXS
 
-Run setup inside `nix-shell /root/saguaro/shell.nix`.
+The stock invocation in `setup-ud.sh` stopped at step 4 with `the engine build stopped while looking for CMake 3.24+`. Use `setup-ud-reuse.sh` in the same Nix shell as the GSQ setup. It uses the same noninteractive arguments. Those select CUDA GPUs `0,1`, context `65536`, a `16` GiB RAM budget, drafting on, two slots, vision off, host `0.0.0.0`, port `8090`, and download with `--no-start`. The `reuse-qfn.py` shim verifies the existing engine's metadata against the requested CUDA arch, target and llama.cpp source, then continues upstream setup with that executable.
 
 ```bash
+set -o pipefail
+bash "$eval_dir/setup-ud-reuse.sh" 2>&1 | tee "$eval_dir/setup-ud-reuse.log"
 cd /var/lib/saguaro/src
-./saguaro.sh --setup --model qwen4-35b-a3b --qwen4-quant UD-IQ3_XXS --gpus 0,1 \
-  --models-dir /var/lib/saguaro/models --context 65536 --ram-budget-gib 16 \
-  --drafting on --parallel 2 --no-vision --host 0.0.0.0 --port 8090 \
-  --plain --yes --download-model --no-start
+.venv/bin/python "$eval_dir/configure-ud.py"
 ```
 
-The initial invocation stopped at step 4 with `the engine build stopped while looking for CMake 3.24+`. The retry used the same argument list, with `PYTHONPATH=/var/lib/saguaro/src .venv/bin/python /var/lib/saguaro/eval/reuse-qfn.py` as the entry point. That shim checks the existing build metadata against the requested CUDA arch, target, and llama.cpp checkout, then lets the upstream setup download, verify, pack, and configure the model with the existing executable. All choices were supplied by the command line. No interactive input was entered.
-
-The retry downloaded and checksum-verified both unsloth shards at revision `400b9113d44de8dfb8541a690aebbeaf8f597d3b` under `/var/lib/saguaro/models/Qwen4-35B-A3B/UD-IQ3_XXS`. It wrote `/var/lib/saguaro/models/Qwen4-35B-A3B/pack-ud-iq3_xxs` and `/var/lib/saguaro/src/saguaro-qwen4-35b-a3b-ud-iq3_xxs.json`. The launcher initially used an evaluation copy at `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs.json` with its own log and thinking off by default. Upstream passed `--resident-budget-gib 12` and let the engine select n-gram I/O. It chose direct disk reads with a 1.10 GiB row cache on the first MTP-on load. Both stock UD arms repeated the GSQ-RCO punctuation failure.
+The retry downloaded and checksum-verified both unsloth shards at revision `400b9113d44de8dfb8541a690aebbeaf8f597d3b` under `/var/lib/saguaro/models/Qwen4-35B-A3B/UD-IQ3_XXS`. It wrote `/var/lib/saguaro/models/Qwen4-35B-A3B/pack-ud-iq3_xxs` and `/var/lib/saguaro/src/saguaro-qwen4-35b-a3b-ud-iq3_xxs.json`. `configure-ud.py` reads the config path from the setup log, checks its engine and tuning, and writes the stock MTP and no-draft evaluation copies with thinking off. `make-nodraft.py` removes `--mtp`, copies the profile and assigns the no-draft config its own session and log paths. Upstream passed `--resident-budget-gib 12` and let the engine select n-gram I/O. It chose direct disk reads with a 1.10 GiB row cache on the first MTP-on load. Both stock UD arms repeated the GSQ-RCO punctuation failure.
 
 ### Compatibility settings
 
 Coherent output returned with `SAGUARO_SM61_DEFAULTS=0`, `SAGUARO_Q8_SM60=0`, `SAGUARO_MMQ_KQ=0`, `SAGUARO_STAGE_SERVE=0` and `SAGUARO_P2P_HANDOFF=0`. The MTP arms additionally set `SAGUARO_MTP_Q8_SM60=0`. The individual setting responsible for the stock failure was not isolated. The configs are `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json` and `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat.json`. The latter leaves out `--mtp`. Context, batch slots, split and the RAM budget were held fixed. Each config used separate session and expert profile files.
 
-The configs were derived from the evaluation copies of the setup output. The node's `/var/lib/saguaro/eval/compat-config.py` sets the environment overrides and assigns separate session and profile paths. `/var/lib/saguaro/eval/configure-compat-arms.sh` also gives the MTP arms fresh fill-only profiles through the upstream Qwen4 setup helper. The stock configs were kept for diagnostic use.
+The measured UD no-draft arm inherited learned rankings from the stock runs. First use the handoff below to launch `saguaro-ud-iq3_xxs`, send the lighthouse smoke request and run the API harness with a scratch output path. Stop the server so it saves the profile. The evaluation regenerated the no-draft config after the MTP server saved its profile, then ran the same smoke request and harness against `saguaro-ud-iq3_xxs-nodraft`. Both stock harness runs exited on their first measured decode at 32 of 256 tokens. Stop the no-draft server to save its profile before deriving the compatibility configs. The exact learned rankings are runtime data.
+
+```bash
+cd /var/lib/saguaro/src
+.venv/bin/python "$eval_dir/make-nodraft.py" \
+  "$eval_dir/saguaro-ud-iq3_xxs.json" "$eval_dir/saguaro-ud-iq3_xxs-nodraft.json"
+```
+
+Then generate the three compatibility configs in the Nix shell. `compat-config.py` copies the stock no-draft profile and assigns separate session, profile and log paths. `configure-compat-arms.sh` creates the two MTP configs from the stock MTP configs and reseeds their profiles with the upstream Qwen4 helper.
+
+```bash
+cd /var/lib/saguaro/src
+.venv/bin/python "$eval_dir/compat-config.py" \
+  "$eval_dir/saguaro-ud-iq3_xxs-nodraft.json" "$eval_dir/saguaro-ud-iq3_xxs-compat.json" \
+  SAGUARO_SM61_DEFAULTS=0 SAGUARO_Q8_SM60=0 SAGUARO_MMQ_KQ=0 \
+  SAGUARO_STAGE_SERVE=0 SAGUARO_P2P_HANDOFF=0
+bash "$eval_dir/configure-compat-arms.sh"
+```
 
 ### Launch and benchmark
 
-Install the launcher at `/var/lib/saguaro/eval/run.sh`. It uses the node's Nix shell and starts Saguaro in the foreground with the specified config, bound to `0.0.0.0:8090`. The node firewall blocks 8090 on the LAN, so the API benchmark ran over an SSH tunnel to loopback.
+`/var/lib/saguaro/eval/run.sh` uses the node's Nix shell and starts Saguaro in the foreground at `0.0.0.0:8090` with the specified config. It refuses to launch while `llama-cpp.service` is active. Use `start-eval.sh` to stop llama.cpp, wait for both GPUs to fall below 500 MiB and start `run.sh` in tmux. Wait for `/v1/models` to return the expected model before benchmarking. The node firewall blocks 8090 on the LAN, so use an SSH tunnel to loopback.
 
 ```bash
 # Workstation
-tmux_bin=/nix/store/ajvll7kw423j98gc0hry86bgic4lanl5-tmux-3.6a/bin/tmux
-"$tmux_bin" -S /var/lib/saguaro/tmux.sock new -d -s saguaro \
-  '/var/lib/saguaro/eval/run.sh /var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json'
+/var/lib/saguaro/eval/start-eval.sh saguaro-ud-iq3_xxs-compat-mtp
+curl -fsS http://127.0.0.1:8090/v1/models
 
 # Dev machine
 ssh -N -L 8090:127.0.0.1:8090 root@192.168.1.156
 ```
 
 ```bash
+curl -fsS http://127.0.0.1:8090/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen4-35B-A3B-UD-IQ3_XXS","messages":[{"role":"user","content":"Reply in one short sentence: what is a lighthouse for?"}],"max_tokens":48,"temperature":0,"reasoning_effort":"off"}'
+
 python3 workstation/bench/qwen_bench.py --url http://127.0.0.1:8090 \
   --model Qwen4-35B-A3B-UD-IQ3_XXS --label saguaro-ud-iq3_xxs \
-  --out workstation/bench/results/saguaro-ud-iq3_xxs.json
+  --out /tmp/saguaro-ud-iq3_xxs.json
 ```
+
+Run each arm in a separate tmux session. After each arm, use `/var/lib/saguaro/eval/stop-saguaro.sh` to stop Saguaro and check GPU memory before changing configs or running the native check. Run `/var/lib/saguaro/eval/restore-llama.sh` after the final arm or a failed launch. It stops any remaining Saguaro session, checks the GPUs before starting llama.cpp and waits for `/health` on port 8080 to return `{"status":"ok"}`.
+
+| `start-eval.sh` config stem | `qwen_bench.py --model` | `qwen_bench.py --label` |
+| --- | --- | --- |
+| `saguaro-ud-iq3_xxs-compat` | `Qwen4-35B-A3B-UD-IQ3_XXS` | `saguaro-ud-iq3_xxs-nodraft` |
+| `saguaro-ud-iq3_xxs-compat-mtp` | `Qwen4-35B-A3B-UD-IQ3_XXS` | `saguaro-ud-iq3_xxs` |
+| `saguaro-gsq-rco-iq3_xxs-compat-mtp` | `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` | `saguaro-gsq-rco-iq3_xxs` |
 
 ### UD-IQ3_XXS results
 
@@ -165,7 +193,18 @@ A clean attribution would need byte-identical fresh profile seeds for both arms.
 
 `./saguaro.sh --bench --plain --config /var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json` loaded in 54 s, then exited 1. Its warm-up used the removed multi-token `GEN` protocol. The exact error was `GEN: the solo decode loop is gone: a request of more than one token decodes in a batch slot; GEN 1 is the old way's admission's own`.
 
-The rerun used `/var/lib/saguaro/eval/native-bench-bgen.py` to route serial multi-token requests through `BGEN` and collect the engine's batch timings. The pinned source and executable stayed untouched. Upstream's prompts, 256-token decode lengths, prompt timing requests and two-way parallel phase were retained. It exited 0 and printed these summary lines.
+The rerun used `native-bench-bgen.py` to route serial multi-token requests through `BGEN` and collect the engine's batch timings. It kept upstream's prompts, 256-token decode lengths, prompt timing requests and two-way parallel phase. With llama.cpp stopped and both GPUs below 500 MiB, run it in the workstation's Nix shell after stopping the last API arm.
+
+```bash
+cd /var/lib/saguaro/src
+eval_dir=/var/lib/saguaro/eval
+XDG_CACHE_HOME=/var/lib/saguaro/cache PYTHONUNBUFFERED=1 PYTHONPATH="$PWD" \
+  .venv/bin/python "$eval_dir/native-bench-bgen.py" --bench --plain \
+  --config "$eval_dir/saguaro-ud-iq3_xxs-compat-mtp.json" \
+  --bench-tokens "$eval_dir/native-bgen-tokens.json"
+```
+
+The rerun exited 0 and printed these summary lines.
 
 ```text
 Saguaro v1.3.10 benchmark, 2026-12-19 18:02
