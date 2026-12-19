@@ -136,7 +136,7 @@ bash "$eval_dir/configure-compat-arms.sh"
 
 ### Launch and benchmark
 
-`/var/lib/saguaro/eval/run.sh` uses the node's Nix shell and starts Saguaro in the foreground at `0.0.0.0:8090` with the specified config. It refuses to launch while `llama-cpp.service` is active. Use `start-eval.sh` to stop llama.cpp, wait for both GPUs to fall below 500 MiB and start `run.sh` in tmux. Wait for `/v1/models` to return the expected model before benchmarking. The node firewall blocks 8090 on the LAN, so use an SSH tunnel to loopback.
+`/var/lib/saguaro/eval/run.sh` uses the node's Nix shell and starts Saguaro in the foreground at `0.0.0.0:8090` with the specified config. It refuses to launch while `llama-cpp.service` is active. Use `start-eval.sh` to stop llama.cpp, wait for both GPUs to fall below 500 MiB and start `run.sh` in tmux; if the GPUs stay busy for 60 s it starts llama.cpp again and exits 1. Wait for `/v1/models` to return the expected model before benchmarking. The node firewall blocks 8090 on the LAN, so use an SSH tunnel to loopback.
 
 ```bash
 # Workstation
@@ -157,7 +157,7 @@ python3 workstation/bench/qwen_bench.py --url http://127.0.0.1:8090 \
   --out /tmp/saguaro-ud-iq3_xxs.json
 ```
 
-Run each arm in a separate tmux session. After each arm, use `/var/lib/saguaro/eval/stop-saguaro.sh` to stop Saguaro and check GPU memory before changing configs or running the native check. Run `/var/lib/saguaro/eval/restore-llama.sh` after the final arm or a failed launch. It stops any remaining Saguaro session, checks the GPUs before starting llama.cpp and waits for `/health` on port 8080 to return `{"status":"ok"}`.
+Run each arm in a separate tmux session. After each arm, use `/var/lib/saguaro/eval/stop-saguaro.sh` to stop Saguaro and check GPU memory before changing configs or running the native check. Run `/var/lib/saguaro/eval/restore-llama.sh` after the final arm or a failed launch. It stops any remaining Saguaro session, warns if a GPU is still busy but starts llama.cpp anyway, and waits for `/health` on port 8080 to return `{"status":"ok"}`.
 
 | `start-eval.sh` config stem | `qwen_bench.py --model` | `qwen_bench.py --label` |
 | --- | --- | --- |
