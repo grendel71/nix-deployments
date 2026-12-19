@@ -66,3 +66,117 @@ The relevant argument parsing is in `engines/qfn/src/program/generate.cpp` of th
 - Rebuild: exit 0, 8:05 min, build stamp `7e308be2a17200a417095ef58ae813e3`. `--print-path` on the GSQ-RCO file still gives `compiled` / `Qwen4-35B-A3B`.
 - Warning classes in `build-engine.log` (none fatal): nvcc 128-D "loop is not reachable" (213), 611-D overloaded virtual (4), 20199-D unrecognized pragma in device code (3), gcc -Wmisleading-indentation (3), -Wmissing-field-initializers (2), ccache not found (GGML_CCACHE=OFF), Pascal target deprecation notice from CUDA 12.
 - The old `src/build` tree from the first build is left in place, untouched. Setup may replace it.
+
+## Setup
+
+The workstation has 31 GiB of RAM and two 8 GiB GTX 1070s. The initial `systemctl stop llama-cpp` left GPU 0 at 3 MiB and GPU 1 at 11 MiB. All GPU runs used the pinned `build-eval/qfn/saguaro-qfn` build. The model context was 65,536 tokens with two request slots, a 22-layer split, int8 K/V, and a 32,768-cell resident K/V window.
+
+### Existing GSQ-RCO-IQ3_XXS
+
+The pin's import command matches catalog file sizes and hashes, so the existing GSQ-RCO quant used the Qwen4 pack builder on the two shards in place. Inside the node's Nix shell, the upstream `tools_step` installed its Python dependencies into `src/.venv` with `yes=True`. The first pack build failed because the NumPy wheel could not find `libstdc++.so.6`. The shell now includes the GCC 13 runtime library directory.
+
+```bash
+cd /var/lib/saguaro/src
+SAGUARO_GGUF_PY="$PWD/third_party/llama.cpp/gguf-py" \
+  .venv/bin/python engines/qfn/tools/iq_pack.py \
+  --gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf \
+  --out /var/lib/saguaro/models/Qwen4-35B-A3B/pack-gsq-rco-iq3_xxs --compat-bf16
+```
+
+The pack indexed 761 tensors, left 201 native, and kept both source shards in place. `/var/lib/saguaro/eval/configure-gsq.sh` used upstream `write_config_qwen4` with UD-IQ3_XXS's layout settings, the GSQ-RCO pack and shards, plus the GSQ-RCO model name and direct n-gram table reads. It wrote `/var/lib/saguaro/eval/saguaro-gsq-rco-iq3_xxs.json`. The 16 GiB setup budget corresponds to `--resident-budget-gib 12` after the setup's 4 GiB allowance. The n-gram table is 20.3 GiB on disk. The explicit direct mode kept it off the pinned RAM tier. The first shard supplied the MTP draft layer.
+
+`/v1/models` reported `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` at 65,536 tokens. For “Reply in one short sentence: what is a lighthouse for?” the reply was 48 exclamation marks with MTP on and again with MTP off. The stock harness exited 1 on the first MTP decode with `decode 1: short decode sample: 32 of 256 tokens (server stopped early)`, after Saguaro's loop guard ended the reply.
+
+| GSQ-RCO load | GPU 0 MiB | GPU 1 MiB | RAM total / used / free / shared / buff/cache / available GiB | Swap |
+| --- | ---: | ---: | --- | --- |
+| Stock, MTP on | 6,881 | 6,639 | 31 / 15 / 0 / 2 / 18 / 15 | 0 GiB |
+| Stock, MTP off, smoke only | 6,841 | 6,593 | 31 / 14 / 0 / 2 / 18 / 16 | 0 GiB |
+| Compatibility, MTP on | 6,881 | 6,639 | 31 / 15 / 0 / 2 / 18 / 15 | 0 GiB |
+
+The compatibility rerun used `/var/lib/saguaro/eval/saguaro-gsq-rco-iq3_xxs-compat-mtp.json` with the same GSQ-RCO model ID. The smoke reply described “a bright light that warns ships of danger and helps guide them safely along coastlines.” The harness completed without errors. Decode was 47.42 tok/s median, the 8,251-token read was 519.3 tok/s, and two concurrent decodes reached 68.21 tok/s total. Prefix TTFT was 7.64 s cold and 0.91 s warm. [GSQ-RCO run](../bench/results/saguaro-gsq-rco-iq3_xxs.json) · [llama.cpp agent baseline](../bench/results/llama-cpp-agent.json)
+
+### Unsloth UD-IQ3_XXS
+
+Run setup inside `nix-shell /root/saguaro/shell.nix`.
+
+```bash
+cd /var/lib/saguaro/src
+./saguaro.sh --setup --model qwen4-35b-a3b --qwen4-quant UD-IQ3_XXS --gpus 0,1 \
+  --models-dir /var/lib/saguaro/models --context 65536 --ram-budget-gib 16 \
+  --drafting on --parallel 2 --no-vision --host 0.0.0.0 --port 8090 \
+  --plain --yes --download-model --no-start
+```
+
+The initial invocation stopped at step 4 with `the engine build stopped while looking for CMake 3.24+`. The retry used the same argument list, with `PYTHONPATH=/var/lib/saguaro/src .venv/bin/python /var/lib/saguaro/eval/reuse-qfn.py` as the entry point. That shim checks the existing build metadata against the requested CUDA arch, target, and llama.cpp checkout, then lets the upstream setup download, verify, pack, and configure the model with the existing executable. All choices were supplied by the command line. No interactive input was entered.
+
+The retry downloaded and checksum-verified both unsloth shards at revision `400b9113d44de8dfb8541a690aebbeaf8f597d3b` under `/var/lib/saguaro/models/Qwen4-35B-A3B/UD-IQ3_XXS`. It wrote `/var/lib/saguaro/models/Qwen4-35B-A3B/pack-ud-iq3_xxs` and `/var/lib/saguaro/src/saguaro-qwen4-35b-a3b-ud-iq3_xxs.json`. The launcher initially used an evaluation copy at `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs.json` with its own log and thinking off by default. Upstream passed `--resident-budget-gib 12` and let the engine select n-gram I/O. It chose direct disk reads with a 1.10 GiB row cache on the first MTP-on load. Both stock UD arms repeated the GSQ-RCO punctuation failure.
+
+### Compatibility settings
+
+Coherent output returned with `SAGUARO_SM61_DEFAULTS=0`, `SAGUARO_Q8_SM60=0`, `SAGUARO_MMQ_KQ=0`, `SAGUARO_STAGE_SERVE=0` and `SAGUARO_P2P_HANDOFF=0`. The MTP arms additionally set `SAGUARO_MTP_Q8_SM60=0`. The individual setting responsible for the stock failure was not isolated. The configs are `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json` and `/var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat.json`. The latter leaves out `--mtp`. Context, batch slots, split and the RAM budget were held fixed. Each config used separate session and expert profile files.
+
+The configs were derived from the evaluation copies of the setup output. The node's `/var/lib/saguaro/eval/compat-config.py` sets the environment overrides and assigns separate session and profile paths. `/var/lib/saguaro/eval/configure-compat-arms.sh` also gives the MTP arms fresh fill-only profiles through the upstream Qwen4 setup helper. The stock configs were kept for diagnostic use.
+
+### Launch and benchmark
+
+Install the launcher at `/var/lib/saguaro/eval/run.sh`. It uses the node's Nix shell and starts Saguaro in the foreground with the specified config, bound to `0.0.0.0:8090`. The node firewall blocks 8090 on the LAN, so the API benchmark ran over an SSH tunnel to loopback.
+
+```bash
+# Workstation
+tmux_bin=/nix/store/ajvll7kw423j98gc0hry86bgic4lanl5-tmux-3.6a/bin/tmux
+"$tmux_bin" -S /var/lib/saguaro/tmux.sock new -d -s saguaro \
+  '/var/lib/saguaro/eval/run.sh /var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json'
+
+# Dev machine
+ssh -N -L 8090:127.0.0.1:8090 root@192.168.1.156
+```
+
+```bash
+python3 workstation/bench/qwen_bench.py --url http://127.0.0.1:8090 \
+  --model Qwen4-35B-A3B-UD-IQ3_XXS --label saguaro-ud-iq3_xxs \
+  --out workstation/bench/results/saguaro-ud-iq3_xxs.json
+```
+
+### UD-IQ3_XXS results
+
+`/v1/models` reported `Qwen4-35B-A3B-UD-IQ3_XXS` at 65,536 tokens in both compatibility arms. The MTP-on smoke reply included “a navigational aid to warn ships of dangerous coastlines, rocks, or shallow waters and guide them safely to shore.” The MTP-off reply used “reefs” in place of “rocks.” Both requested thinking off and greedy decoding.
+
+| Config | GPU 0 MiB | GPU 1 MiB | RAM total / used / free / shared / buff/cache / available GiB | Swap |
+| --- | ---: | ---: | --- | --- |
+| Stock, MTP on | 6,885 | 6,643 | 31 / 18 / 0 / 1 / 14 / 12 | 0 GiB |
+| Stock, MTP off | 6,847 | 6,599 | 31 / 17 / 0 / 1 / 15 / 13 | 0 GiB |
+| Compatibility, MTP on | 6,889 | 6,645 | 31 / 19 / 0 / 1 / 13 / 12 | 0 GiB |
+| Compatibility, MTP off | 6,851 | 6,601 | 31 / 18 / 0 / 1 / 14 / 13 | 0 GiB |
+
+| Compatibility config | Decode median tok/s | 8K prompt tok/s | Parallel 2 total tok/s | Prefix cold / warm s |
+| --- | ---: | ---: | ---: | --- |
+| MTP on | 45.11 | 470.2 | 59.22 | 8.92 / 0.81 |
+| MTP off | 37.38 | 491.1 | 48.86 | 8.41 / 0.83 |
+
+Both stock harness attempts stopped with `decode 1: short decode sample: 32 of 256 tokens (server stopped early)`. Both compatibility reruns completed with empty error lists. MTP improved UD decode by 20.7% and aggregate parallel throughput by 21.2%. UD with MTP was 20.5% faster in decode than the llama.cpp baseline and 33.6% slower on the 8K prompt. The model quant also differs from the baseline's GSQ-RCO file.
+
+### Saguaro's native benchmark
+
+`./saguaro.sh --bench --plain --config /var/lib/saguaro/eval/saguaro-ud-iq3_xxs-compat-mtp.json` loaded in 54 s, then exited 1. Its warm-up used the removed multi-token `GEN` protocol. The exact error was `GEN: the solo decode loop is gone: a request of more than one token decodes in a batch slot; GEN 1 is the old way's admission's own`.
+
+The rerun used `/var/lib/saguaro/eval/native-bench-bgen.py` to route serial multi-token requests through `BGEN` and collect the engine's batch timings. The pinned source and executable stayed untouched. Upstream's prompts, 256-token decode lengths, prompt timing requests and two-way parallel phase were retained. It exited 0 and printed these summary lines.
+
+```text
+Saguaro v1.3.10 benchmark, 2026-12-19 18:02
+GPUs: 2x NVIDIA GeForce GTX 1070; RAM 31 GB; CPU AMD Ryzen 7 2700X Eight-Core Processor
+setup: saguaro-ud-iq3_xxs-compat-mtp.json, context 65536, GPUs [0, 1], drafting: MTP (the model's own block), 87% of drafts accepted
+decode (writing the answer): median 47.5 (45.9-55.2) tokens/s over 3 answers of 256 tokens (greedy, thinking off)
+prompt reading: 2K tokens, median 395 (386-397) tokens/s
+prompt reading: 8K tokens, median 475 (413-478) tokens/s
+several at once (2K-token prompts sent together, 256 tokens each, greedy, thinking off; each answer's own time includes its prompt read and queueing):
+  1 at once: total 22.2 tok/s (22.2)
+  2 at once: total 33.8 tok/s (16.9, 17.1)
+  (4 not measured: this engine runs 2 answers at once)
+wall time: quiet check 1 s, load 43 s, warm-up 7 s, decode 18 s, prompts 73 s, several 27 s, stop 5 s (total 173 s); all 175 s
+```
+
+The native output is in `/var/lib/saguaro/src/saguaro-bench.txt`. Its parallel round includes reading a fresh 2K-token prompt for each answer. The API harness uses short prompts for parallel decode.
+
+### Restore
+
+The native benchmark released both GPUs. The final node check ran `systemctl start llama-cpp` and waited for `curl -s http://127.0.0.1:8080/health` to return `{"status":"ok"}`. Saguaro was stopped. No OOM kill appeared in the kernel journal during the evaluation.

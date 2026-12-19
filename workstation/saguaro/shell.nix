@@ -39,7 +39,8 @@ in
         export CUDA_HOME=${toolkit}
         export CUDA_PATH="$CUDA_HOME"
         export CUDAToolkit_ROOT="$CUDA_HOME"
-        export LD_LIBRARY_PATH="/run/opengl-driver/lib:${cuda.cuda_cudart}/lib:${cuda.libcublas.lib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        # The pack builder's NumPy wheel loads the GNU C++ runtime.
+        export LD_LIBRARY_PATH="/run/opengl-driver/lib:${cuda.cuda_cudart}/lib:${cuda.libcublas.lib}/lib:${pkgs.lib.getLib pkgs.gcc13.cc}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         export CC=${pkgs.gcc13}/bin/gcc
         export CXX=${pkgs.gcc13}/bin/g++
         export TMPDIR=/var/lib/saguaro/tmp

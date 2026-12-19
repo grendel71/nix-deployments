@@ -1,0 +1,19 @@
+{
+  "label": "saguaro-ud-iq3_xxs-nodraft",
+  "url": "http://127.0.0.1:8090",
+  "model": "Qwen4-35B-A3B-UD-IQ3_XXS",
+  "started": "2026-12-19T22:52:09.841911+00:00",
+  "decode_tps": [
+    34.76454709167883,
+    37.37521408976825,
+    37.49416796708713
+  ],
+  "decode_tps_median": 37.37521408976825,
+  "prompt_tokens": 8250,
+  "prompt_tps": 491.1,
+  "prompt_ttft_s": 16.998487779999778,
+  "parallel2_tps_total": 48.8620198762342,
+  "prefix_reuse_ttft_s": 0.8275683150004625,
+  "prefix_cold_ttft_s": 8.410720245999983,
+  "errors": []
+}
