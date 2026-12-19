@@ -70,10 +70,12 @@ def _read_stream(request):
         raise ValueError("Server sent no content deltas")
 
     timing_counts = timings or {}
+    exact = "completion_tokens" in usage or "predicted_n" in timing_counts
     return {
         "ttft_s": first_content - started,
         "total_s": total,
         "completion_tokens": usage.get("completion_tokens", timing_counts.get("predicted_n", content_deltas)),
+        "completion_tokens_exact": exact,
         "prompt_tokens": usage.get("prompt_tokens", timing_counts.get("prompt_n", 0)),
         "timings": timings,
     }
@@ -144,6 +146,13 @@ def main(argv=None) -> int:
         "errors": [],
     }
 
+    def decode(content, max_tokens):
+        sample = chat(content, max_tokens)
+        if sample["completion_tokens_exact"] and sample["completion_tokens"] < max_tokens:
+            raise ValueError(f"short decode sample: {sample['completion_tokens']} of "
+                             f"{max_tokens} tokens (server stopped early)")
+        return sample
+
     def chat(content, max_tokens):
         messages = [{"role": "user", "content": content}]
         return _stream_chat(args.url, args.model, messages, max_tokens,
@@ -155,7 +164,7 @@ def main(argv=None) -> int:
         chat(DECODE_PROMPT, 32)
         for run in range(3):
             phase = f"decode {run + 1}"
-            sample = chat(DECODE_PROMPT, 256)
+            sample = decode(DECODE_PROMPT, 256)
             decode_s = sample["total_s"] - sample["ttft_s"]
             result["decode_tps"][run] = sample["completion_tokens"] / decode_s
         result["decode_tps_median"] = statistics.median(result["decode_tps"])
@@ -166,6 +175,8 @@ def main(argv=None) -> int:
         result["prompt_ttft_s"] = sample["ttft_s"]
         prompt_rate = (sample["timings"] or {}).get("prompt_per_second")
         if prompt_rate is None:
+            if sample["prompt_tokens"] <= 0:
+                raise ValueError("server reported neither prompt_per_second nor prompt_tokens")
             prompt_rate = sample["prompt_tokens"] / sample["ttft_s"]
         result["prompt_tps"] = prompt_rate
 
@@ -173,8 +184,8 @@ def main(argv=None) -> int:
             phase = "parallel decode"
             with ThreadPoolExecutor(max_workers=2) as pool:
                 started = perf_counter()
-                first = pool.submit(chat, DECODE_PROMPT, 256)
-                second = pool.submit(chat, DECODE_PROMPT, 256)
+                first = pool.submit(decode, DECODE_PROMPT, 256)
+                second = pool.submit(decode, DECODE_PROMPT, 256)
                 tokens = first.result()["completion_tokens"] + second.result()["completion_tokens"]
                 result["parallel2_tps_total"] = tokens / (perf_counter() - started)
 
@@ -185,6 +196,10 @@ def main(argv=None) -> int:
         result["prefix_reuse_ttft_s"] = chat(prefix, 1)["ttft_s"]
     except (OSError, ValueError, ZeroDivisionError) as error:
         result["errors"].append(f"{phase}: {error}")
+        status = 1
+    if result["errors"]:
+        # Includes retries that dropped reasoning_effort/stream_options: the
+        # numbers were not measured under the benchmark's conditions.
         status = 1
 
     args.out.parent.mkdir(parents=True, exist_ok=True)

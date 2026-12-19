@@ -11,7 +11,7 @@ from qwen_bench import build_prompt, main, stream_chat
 
 
 @contextmanager
-def fake_server(deltas=5, usage=True, timings=None, reject=None):
+def fake_server(deltas=5, usage=True, timings=None, reject=None, completion_tokens=None):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -30,7 +30,8 @@ def fake_server(deltas=5, usage=True, timings=None, reject=None):
             if usage:
                 self.send_chunk({
                     "choices": [],
-                    "usage": {"prompt_tokens": 42, "completion_tokens": 5},
+                    "usage": {"prompt_tokens": 42, "completion_tokens":
+                              completion_tokens or payload["max_tokens"]},
                 })
             if timings is not None:
                 self.send_chunk({"choices": [], "timings": timings})
@@ -71,7 +72,7 @@ class QwenBenchTests(unittest.TestCase):
         self.assertTrue(3500 <= len(build_prompt(1000, "x")) <= 4500)
 
     def test_stream_chat_reads_usage(self):
-        with fake_server() as (url, requests):
+        with fake_server(completion_tokens=5) as (url, requests):
             result = stream_chat(url, "test-model", self.messages, 10, api_key="test-key")
         self.assertEqual(result["completion_tokens"], 5)
         self.assertEqual(result["prompt_tokens"], 42)
@@ -115,15 +116,33 @@ class QwenBenchTests(unittest.TestCase):
         self.assertNotEqual(prompt.splitlines()[0], cold.splitlines()[0])
         self.assertEqual(cold, reuse)
 
-    def test_cli_retries_without_rejected_field(self):
+    def test_cli_retry_without_rejected_field_is_flagged(self):
         for field in ("reasoning_effort", "stream_options"):
             with self.subTest(field=field):
                 with fake_server(reject=field) as (url, requests):
                     status, result = self.run_cli(url, "--skip-parallel")
-                self.assertEqual(status, 0)
+                self.assertNotEqual(status, 0)
                 self.assertTrue(any(field in error for error in result["errors"]))
                 self.assertIn(field, requests[0][2])
                 self.assertNotIn(field, requests[1][2])
+
+    def test_cli_rejects_short_decode_sample(self):
+        with fake_server(completion_tokens=5, timings={"prompt_per_second": 600.0}) as (url, _):
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("decode 1" in e and "5 of 256" in e for e in result["errors"]))
+
+    def test_cli_accepts_delta_count_estimate_for_decode(self):
+        with fake_server(usage=False, timings={"prompt_per_second": 600.0}) as (url, _):
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertEqual(status, 0, result["errors"])
+        self.assertTrue(all(tps > 0 for tps in result["decode_tps"]))
+
+    def test_cli_errors_when_prompt_metrics_missing(self):
+        with fake_server(usage=False) as (url, _):
+            status, result = self.run_cli(url, "--skip-parallel")
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any(e.startswith("prompt read:") for e in result["errors"]))
 
     def test_unreachable_server_records_error(self):
         with socket.socket() as closed_port:
