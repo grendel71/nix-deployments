@@ -11,19 +11,23 @@ if [[ ! -d "$src/.git" ]]; then
     git clone https://github.com/ksanislo/saguaro.git "$src"
 fi
 cd "$src"
+# Refuse to build edited sources: checking out the pin keeps local changes, so
+# HEAD alone would not say which code produced the engine.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "error: $src has local changes to tracked files; not building." >&2
+    echo "Keep them with 'git -C $src stash', then rerun (restore with 'git stash pop')." >&2
+    exit 1
+fi
 git fetch
 git checkout --detach "$pin"
 
-# The pinned tool reserves src/build for setup. This checkout is only used for
-# this build. Keep its sources intact and call the same recipe with that path.
+# src/build is reserved for ./saguaro.sh --setup's own engine and stamp, so this
+# evaluation build goes to its own directory (tools/build.py's positional arg).
 python3 - <<'PY'
 import os
 import runpy
-from pathlib import Path
 
 main = runpy.run_path("tools/build.py")["main"]
-main.__globals__["build_dir_of"] = lambda args: Path(args.build_dir)
-
 build = main.__globals__["SG"]
 # Resolving the nvcc symlink would send CMake to just the split compiler output.
 build.toolkit_root_defs = lambda nvcc: [
@@ -36,7 +40,7 @@ build.host_compiler_defs = lambda cxx: [
     f"-DCMAKE_C_COMPILER={os.environ['CC']}",
 ]
 raise SystemExit(main([
-    "build", "--arch", "61",
+    "build-eval", "--arch", "61",
     "--nvcc", f"{os.environ['CUDA_HOME']}/bin/nvcc",
     "--host-compiler", os.environ["CXX"],
 ]))

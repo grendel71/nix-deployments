@@ -43,5 +43,8 @@ in
         export CC=${pkgs.gcc13}/bin/gcc
         export CXX=${pkgs.gcc13}/bin/g++
         export TMPDIR=/var/lib/saguaro/tmp
+        # Let ggml's CPU backend keep -march=native (the build only runs on this
+        # node): the n-gram table and CPU-side work use AVX2 / FMA.
+        export NIX_ENFORCE_NO_NATIVE=0
     '';
 }
