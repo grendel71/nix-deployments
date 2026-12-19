@@ -7,7 +7,7 @@
 }@args:
 {
   imports = [
-    ./desktop.nix
+    ./base.nix
     ./nvidia.nix
     ./llama.nix
   ];
