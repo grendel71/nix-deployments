@@ -47,7 +47,7 @@ let
     commonFlags = [
         "-ngl" "99" "--split-mode" "layer" "--tensor-split" "1,1"
         "-fa" "on" "--jinja" "--alias" "qwen4-35b"
-        "--cache-reuse" "256" "--cache-ram" "8192"
+        "--cache-reuse" "256" "--cache-ram" "4096"
     ];
     profiles = {
         agent = [ "-c" "65536" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0" ];
@@ -101,7 +101,32 @@ in
     systemd.services.llama-cpp.serviceConfig = {
         SupplementaryGroups = [ "video" "render" ];
         LimitMEMLOCK = "infinity";
+        # nixpkgs default is RestartSec=300: a crash would mean 5 minutes of downtime.
+        RestartSec = lib.mkForce 5;
+        OOMScoreAdjust = -500;
     };
+
+    # Keep the n-gram table (read from disk per token) fully in page cache, and drop
+    # the 14.5 GB model file from cache: its weights live in VRAM, so caching it just
+    # wastes RAM and evicts the n-gram table.
+    systemd.services.llama-cpp-cache = {
+        description = "Pin llama.cpp n-gram table in page cache";
+        wantedBy = [ "llama-cpp.service" ];
+        after = [ "llama-cpp.service" ];
+        partOf = [ "llama-cpp.service" ];
+        serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStartPre = "${pkgs.coreutils}/bin/sleep 90"; # let the model finish loading
+        };
+        script = ''
+            d=/var/lib/llama-cpp/models
+            ${pkgs.vmtouch}/bin/vmtouch -e "$d"/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+            ${pkgs.vmtouch}/bin/vmtouch -t "$d"/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+        '';
+    };
+    # Prefer keeping file cache (the table) over anonymous memory.
+    boot.kernel.sysctl."vm.vfs_cache_pressure" = 50;
 
     systemd.tmpfiles.rules = [
         "d /var/lib/llama-cpp/models 0755 root root -"
