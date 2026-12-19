@@ -15,5 +15,7 @@ for (( attempt=0; attempt<30; attempt++ )); do
     fi
     sleep 2
 done
-echo "Both GPUs must fall below 500 MiB before Saguaro can start." >&2
+echo "Both GPUs must fall below 500 MiB before Saguaro can start; restarting llama-cpp." >&2
+nvidia-smi --query-gpu=index,memory.used --format=csv >&2 || true
+systemctl start llama-cpp
 exit 1

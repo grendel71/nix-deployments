@@ -17,9 +17,13 @@ if "$tmux_bin" -S "$tmux_socket" has-session -t =saguaro 2>/dev/null; then
     echo "Saguaro tmux session is still running" >&2
     exit 1
 fi
-if ! systemctl is-active --quiet llama-cpp; then
-    nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits |
-        awk '$1 >= 500 { bad=1 } END { exit bad }'
+# Busy GPUs are reported, not fatal: restoring the production service matters
+# more than a clean handoff (systemd restarts it if a leftover process blocks it).
+if ! systemctl is-active --quiet llama-cpp &&
+    ! nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits |
+        awk '$1 >= 500 { bad=1 } END { exit bad }'; then
+    echo "warning: a GPU still uses >= 500 MiB; starting llama-cpp anyway" >&2
+    nvidia-smi --query-gpu=index,memory.used --format=csv >&2 || true
 fi
 systemctl start llama-cpp
 for attempt in $(seq 1 90); do
