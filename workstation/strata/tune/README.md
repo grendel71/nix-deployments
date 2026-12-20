@@ -1,6 +1,8 @@
 # Strata tuning tools
 
-Install `tune.sh`, `make_variant.py`, `quality_gate.py`, and `workstation/bench/qwen_bench.py` together under `/var/lib/strata/tune/bin/` on the workstation. Run the runner as root during a maintenance window. It holds a lock, stops production on port 8080, starts a loopback-only variant on port 8090, then stops the variant and waits for production health. The exit trap also restores production on `SIGINT`, `SIGTERM`, or `SIGHUP`. Use one of those signals when canceling a run. The trap depends on the runner remaining alive to handle the signal.
+Install `tune.sh`, `tune_guard.py`, `tune_results.py`, `make_variant.py`, `quality_gate.py`, and `workstation/bench/qwen_bench.py` together under `/var/lib/strata/tune/bin/` on the workstation. Run the runner as root during a maintenance window. It holds a lock and checks that port 8090 is free. A systemd guard stops production on port 8080 and starts the loopback-only variant on port 8090. The runner verifies that the listener belongs to the variant's cgroup before running the checks.
+
+The guard stops the variant and restores production when the runner requests recovery, dies, or reaches the 45-minute limit. systemd also enforces a 46-minute limit on the guard's main process and runs the recovery action when it exits. To cancel a background run, send `SIGTERM` to the runner. It allows the active client up to 20 seconds to exit before sending `SIGKILL` and requesting recovery.
 
 ```bash
 /var/lib/strata/tune/bin/tune.sh smoke '{}' warm
@@ -10,7 +12,7 @@ Install `tune.sh`, `make_variant.py`, `quality_gate.py`, and `workstation/bench/
 
 The second argument accepts a JSON file or an inline JSON object. `warm` is the default. `cold` syncs writes and drops the workstation's Linux page cache before starting the variant. The mode describes the start of the run. The cold and warm TTFT columns report the benchmark's first request for a fresh prefix and its repeat of the same prefix.
 
-The runner reads the baseline and Python interpreter from `strata.service` and uses model ID `qwen4-35b`. Each run writes to `/var/lib/strata/tune/NAME/`. Reusing a name replaces its previous measurements. `config.json` records the variant, including the log path used to collect server and engine output in `server.log`. `mode.txt` and `load-seconds.txt` record cache mode and time to model readiness. `free.txt`, `nvidia-smi.csv`, and `swap.tsv` record memory after load, with swap also sampled before the stop and after the checks. `health.json` and `production-health.json` record readiness of each service. `bench.json` and `quality.json` contain the two check results.
+The runner reads the baseline and Python interpreter from `strata.service` and uses model ID `qwen4-35b`. Each attempt has a unique directory under `/var/lib/strata/tune/NAME/`. The `latest` symlink points to the newest attempt, including a failed configuration or preflight. `config.json` records the variant and `server.log` captures server and engine output. `mode.txt` and `load-seconds.txt` record cache mode and time to model readiness. `free.txt`, `nvidia-smi.csv`, and `swap.tsv` record memory after load. `swap.tsv` also samples used swap and the cumulative `pswpout` counter before the production stop and after the checks. `listener-pids.txt` identifies the verified listener. `health.json` and `production-health.json` record readiness of each service, and `recovery.log` contains the guard output. `bench.json` and `quality.json` contain the two check results.
 
 After restoring production, a completed measurement prints one line in this order.
 
@@ -18,7 +20,7 @@ After restoring production, a completed measurement prints one line in this orde
 NAME decode prompt par2 cold_ttft warm_ttft gate RAMused swap
 ```
 
-Throughputs are tokens per second, TTFT is in seconds, `RAMused` is the whole GiB from `free -g`, and `swap` is used MiB after load. The gate column reports `pass` or `fail`. An invalid benchmark shows `NA` for its metrics. The runner exits nonzero if the benchmark exits nonzero or reports errors, the quality gate fails, sampled swap use grows, or production recovery fails.
+Throughputs are tokens per second, TTFT is in seconds, `RAMused` is the whole GiB from `free -g`, and `swap` is used MiB after load. The gate column reports `pass`, `fail`, or `invalid`. Swap growth, an increase in `pswpout`, or a listener ownership failure invalidates the measurement. An invalid benchmark shows `NA` for its metrics and records `valid: false` and an error in `bench.json`. The runner exits nonzero for an invalid benchmark, a failed quality gate, or failed production recovery.
 
 ## Standalone CLIs
 
