@@ -1,0 +1,252 @@
+{
+  "node_attempt_root": "/var/lib/strata/tune",
+  "attempts": [
+    {
+      "attempt_id": "final-real-1/20261220T102947Z-HBd4fO",
+      "mode": "warm",
+      "load_seconds": 54,
+      "ram_used_GiB": 15,
+      "ram_available_GiB": 15,
+      "vram_used_MiB_by_gpu": [
+        7401,
+        7305
+      ],
+      "benchmark": {
+        "label": "final-real-1",
+        "url": "http://127.0.0.1:8090",
+        "model": "qwen4-35b",
+        "started": "2026-12-20T10:30:46.347882+00:00",
+        "decode_tps": [
+          50.363631855012585,
+          54.11104344860869,
+          54.38620195818492
+        ],
+        "decode_tps_median": 54.11104344860869,
+        "prompt_tokens": 9311,
+        "prompt_tps": 530.4,
+        "prompt_ttft_s": 17.605884930002503,
+        "parallel2_tps_total": 70.29225748780786,
+        "prefix_reuse_ttft_s": 0.09770584097714163,
+        "prefix_cold_ttft_s": 10.642535716993734,
+        "errors": [],
+        "prompt_source": "/var/lib/strata/tune/corpus",
+        "swap": {
+          "pswpout_before": 0,
+          "pswpout_after": 0,
+          "grew": false
+        },
+        "valid": true
+      },
+      "quality": {
+        "tool_call": true,
+        "needle": true,
+        "qa_correct": 8,
+        "qa_total": 8,
+        "pass": true
+      },
+      "swap_samples": [
+        {
+          "phase": "before_stop",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_load",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_checks",
+          "used_KiB": 0,
+          "pswpout": 0
+        }
+      ],
+      "recovery_status": "healthy"
+    },
+    {
+      "attempt_id": "final-real-2/20261220T103343Z-A83XXR",
+      "mode": "warm",
+      "load_seconds": 54,
+      "ram_used_GiB": 15,
+      "ram_available_GiB": 15,
+      "vram_used_MiB_by_gpu": [
+        7401,
+        7305
+      ],
+      "benchmark": {
+        "label": "final-real-2",
+        "url": "http://127.0.0.1:8090",
+        "model": "qwen4-35b",
+        "started": "2026-12-20T10:34:42.038438+00:00",
+        "decode_tps": [
+          50.376298731172604,
+          54.26515051983731,
+          54.507378513019
+        ],
+        "decode_tps_median": 54.26515051983731,
+        "prompt_tokens": 9309,
+        "prompt_tps": 527.9,
+        "prompt_ttft_s": 17.684062010986963,
+        "parallel2_tps_total": 70.74702890912565,
+        "prefix_reuse_ttft_s": 0.09753470600116998,
+        "prefix_cold_ttft_s": 10.68338670299272,
+        "errors": [],
+        "prompt_source": "/var/lib/strata/tune/corpus",
+        "swap": {
+          "pswpout_before": 0,
+          "pswpout_after": 0,
+          "grew": false
+        },
+        "valid": true
+      },
+      "quality": {
+        "tool_call": true,
+        "needle": true,
+        "qa_correct": 8,
+        "qa_total": 8,
+        "pass": true
+      },
+      "swap_samples": [
+        {
+          "phase": "before_stop",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_load",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_checks",
+          "used_KiB": 0,
+          "pswpout": 0
+        }
+      ],
+      "recovery_status": "healthy"
+    },
+    {
+      "attempt_id": "final-real-cold/20261220T103740Z-ly5fXc",
+      "mode": "cold",
+      "load_seconds": 57,
+      "ram_used_GiB": 14,
+      "ram_available_GiB": 17,
+      "vram_used_MiB_by_gpu": [
+        7401,
+        7305
+      ],
+      "benchmark": {
+        "label": "final-real-cold",
+        "url": "http://127.0.0.1:8090",
+        "model": "qwen4-35b",
+        "started": "2026-12-20T10:38:43.503551+00:00",
+        "decode_tps": [
+          50.359023563749105,
+          54.1832181967758,
+          54.481617725628176
+        ],
+        "decode_tps_median": 54.1832181967758,
+        "prompt_tokens": 9308,
+        "prompt_tps": 528.2,
+        "prompt_ttft_s": 17.68900637200568,
+        "parallel2_tps_total": 70.31471729676737,
+        "prefix_reuse_ttft_s": 0.09769241098547354,
+        "prefix_cold_ttft_s": 10.66721560098813,
+        "errors": [],
+        "prompt_source": "/var/lib/strata/tune/corpus",
+        "swap": {
+          "pswpout_before": 0,
+          "pswpout_after": 0,
+          "grew": false
+        },
+        "valid": true
+      },
+      "quality": {
+        "tool_call": true,
+        "needle": true,
+        "qa_correct": 8,
+        "qa_total": 8,
+        "pass": true
+      },
+      "swap_samples": [
+        {
+          "phase": "before_stop",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_load",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_checks",
+          "used_KiB": 0,
+          "pswpout": 0
+        }
+      ],
+      "recovery_status": "healthy"
+    },
+    {
+      "attempt_id": "final-synthetic/20261220T104121Z-3smr9a",
+      "mode": "warm",
+      "load_seconds": 54,
+      "ram_used_GiB": 15,
+      "ram_available_GiB": 15,
+      "vram_used_MiB_by_gpu": [
+        7401,
+        7305
+      ],
+      "benchmark": {
+        "label": "final-synthetic",
+        "url": "http://127.0.0.1:8090",
+        "model": "qwen4-35b",
+        "started": "2026-12-20T10:42:20.006560+00:00",
+        "decode_tps": [
+          50.17571215894171,
+          53.99166347197282,
+          54.23703385373756
+        ],
+        "decode_tps_median": 53.99166347197282,
+        "prompt_tokens": 8248,
+        "prompt_tps": 621.0,
+        "prompt_ttft_s": 13.31969964999007,
+        "parallel2_tps_total": 70.42584095606082,
+        "prefix_reuse_ttft_s": 0.09572044102242216,
+        "prefix_cold_ttft_s": 8.393390161014395,
+        "errors": [],
+        "swap": {
+          "pswpout_before": 0,
+          "pswpout_after": 0,
+          "grew": false
+        },
+        "valid": true
+      },
+      "quality": {
+        "tool_call": true,
+        "needle": true,
+        "qa_correct": 8,
+        "qa_total": 8,
+        "pass": true
+      },
+      "swap_samples": [
+        {
+          "phase": "before_stop",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_load",
+          "used_KiB": 0,
+          "pswpout": 0
+        },
+        {
+          "phase": "after_checks",
+          "used_KiB": 0,
+          "pswpout": 0
+        }
+      ],
+      "recovery_status": "healthy"
+    }
+  ]
+}

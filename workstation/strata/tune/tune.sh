@@ -75,6 +75,9 @@ test -x "$python" && test -r "$baseline" || exit 1
 test -r "$bin/qwen_bench.py" && test -r "$bin/quality_gate.py" && test -r "$terminal/serve/server.py" || exit 1
 test -r "$bin/tune_guard.py" && test -r "$bin/tune_results.py" || exit 1
 
+bench_args+=(--url "$url" --model "$model" --label "$name" --out "$out/bench.raw.json")
+"$python" -B "$bin/qwen_bench.py" preflight "${bench_args[@]}"
+
 if [[ $overrides =~ ^[[:space:]]*\{ ]]; then
     printf '%s\n' "$overrides" > "$out/overrides.json"
     overrides=$out/overrides.json
@@ -223,8 +226,7 @@ nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv > "$out/nvidi
 
 bench_status=0
 gate_status=0
-run_client "$bin/qwen_bench.py" "${bench_args[@]}" --url "$url" --model "$model" --label "$name" \
-    --out "$out/bench.raw.json" || bench_status=$?
+run_client "$bin/qwen_bench.py" "${bench_args[@]}" || bench_status=$?
 run_client "$bin/quality_gate.py" --url "$url" --model "$model" \
     --out "$out/quality.json" || gate_status=$?
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -33,15 +34,19 @@ def build_prompt(n_tokens: int, nonce: str, corpus: str | None = None) -> str:
 
 
 def read_prompt_source(directory: Path, size: int) -> str:
-    if not directory.is_dir():
+    root = directory.resolve()
+    if not root.is_dir():
         raise ValueError(f"{directory} is not a directory")
     parts = []
     remaining = size
-    for path in sorted(directory.rglob("*"), key=lambda path: path.as_posix()):
-        if not path.is_file():
+    for path in sorted(root.rglob("*"), key=lambda path: path.as_posix()):
+        if path.is_symlink():
+            continue
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root) or not resolved.is_file():
             continue
         try:
-            with path.open(encoding="utf-8") as source:
+            with resolved.open(encoding="utf-8") as source:
                 text = source.read(remaining)
         except UnicodeDecodeError:
             continue
@@ -165,6 +170,8 @@ def stream_chat(url, model, messages, max_tokens, api_key=None) -> dict:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    preflight = bool(argv) and argv[0] == "preflight"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True)
     parser.add_argument("--model", required=True)
@@ -174,7 +181,7 @@ def main(argv=None) -> int:
     parser.add_argument("--skip-parallel", action="store_true")
     parser.add_argument("--prompt-source", metavar="DIR", type=Path,
                         help="use UTF-8 corpus files for prompt-read and prefix requests")
-    args = parser.parse_args(argv)
+    args = parser.parse_args(argv[1:] if preflight else argv)
 
     result = {
         "label": args.label,
@@ -217,6 +224,8 @@ def main(argv=None) -> int:
             result["prompt_source"] = str(args.prompt_source)
             corpus = read_prompt_source(args.prompt_source, PROMPT_READ_TOKENS * 4)
             phase = "warmup"
+        if preflight:
+            return 0
         chat(DECODE_PROMPT, 32)
         for run in range(3):
             phase = f"decode {run + 1}"
@@ -251,6 +260,8 @@ def main(argv=None) -> int:
         phase = "reused prefix"
         result["prefix_reuse_ttft_s"] = chat(prefix, 1)["ttft_s"]
     except (OSError, HTTPException, ValueError, ZeroDivisionError) as error:
+        if preflight:
+            parser.error(f"{phase}: {error}")
         result["errors"].append(f"{phase}: {error}")
         status = 1
     if result["errors"]:

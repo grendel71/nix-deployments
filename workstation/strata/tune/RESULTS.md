@@ -167,9 +167,9 @@ Pi wall times sum the five serial task times per trial. Pass counts use the exis
 
 | Pi attempt | Trial 1 | Trial 2 | Median (s) | Wall reduction |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 132.035 s (5/5) | 150.717 s (5/5) | 141.376 | — |
+| baseline | 132.035 s (5/5) | 150.717 s (4/5 by criterion, automated 5/5, cited line 78) | 141.376 | — |
 | vram-reserve-256-pi | 151.429 s (5/5) | 151.437 s (5/5) | 151.433 | −7.11% |
-| spec-2 | 144.959 s (5/5) | 141.542 s (5/5) | 143.251 | −1.33% |
+| spec-2 | 144.959 s (4/5 by criterion, automated 5/5, cited line 79) | 141.542 s (5/5) | 143.251 | −1.33% |
 | spec-4 | 149.513 s (5/5) | 227.005 s (5/5) | 188.259 | −33.16% |
 | spec-min-p-0.3 | 151.557 s (5/5) | 123.517 s (5/5) | 137.537 | +2.72% |
 | spec-min-p-0.7 | 179.134 s (5/5) | 135.542 s (5/5) | 157.338 | −11.29% |
@@ -212,9 +212,9 @@ The December 20, 2026 confirmation compared production's 4,096-token prefill cap
 | Synthetic warm | VRAM GPU0 / GPU1 (MiB) | 7405 / 7309 | 7401 / 7305 |
 | Synthetic warm | Used swap (MiB) / swap-outs | 0 / 0 | 0 / 0 |
 | Synthetic warm | Quality gate | Pass, all runs | Pass, all runs |
-| Historical | Pi suite wall time and automated checks | 149.517 s (4/5), one trial | 141.376 s median (5/5 each), two trials |
+| Historical | Pi suite wall time and checks | 149.517 s (4/5), one trial | 141.376 s median, two trials (5/5 and 4/5 by criterion, automated 5/5 each) |
 
-RAM and VRAM were sampled after model readiness. Swap use and cumulative swap-outs were zero before stopping production, after variant load and after the checks. The quality gate required the weather tool call, a roughly 40K-token needle recall and at least seven of eight exact answers. Every final run passed all eight exact-answer checks.
+RAM and VRAM were sampled after model readiness. Swap use and cumulative swap-outs were zero before stopping production, after variant load and after the checks. The quality gate required the weather tool call, a roughly 40K-token needle recall and at least seven of eight exact answers. Every final run passed all eight exact-answer checks. [Four confirmation attempts with benchmark, gate and swap records](results/t6-confirmation.json)
 
 The Pi row compares the December 19 production 128K run with the Task 5 reference, which already used the exact final override. The earlier run used the production provider and one trial. Task 5 used a loopback variant via an SSH tunnel and two trials at 132.035 s and 150.717 s. The 13.21% spread in those trials, the different run setup and the line-number check limitation described above limit what this historical comparison can establish.
 

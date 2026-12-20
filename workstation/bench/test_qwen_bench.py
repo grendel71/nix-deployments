@@ -169,6 +169,37 @@ class QwenBenchTests(unittest.TestCase):
         self.assertRegex(result["errors"][0], r"^prompt source: .*32768")
         self.assertEqual(requests, [])
 
+    def test_cli_excludes_symlinks_from_corpus_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            corpus = root / "corpus"
+            corpus.mkdir()
+            external = root / "outside.txt"
+            external.write_text("outside corpus " * 3000, encoding="utf-8")
+            (corpus / "a-outside.txt").symlink_to(external)
+            (corpus / "b-outside-dir").symlink_to(root, target_is_directory=True)
+            (corpus / "z-source.txt").write_text("local text " * 3000, encoding="utf-8")
+            (corpus / "c-inside.txt").symlink_to(corpus / "z-source.txt")
+            with fake_server() as (url, requests):
+                status, result = self.run_cli(url, "--skip-parallel", "--prompt-source", str(corpus))
+        self.assertEqual(status, 0, result["errors"])
+        contents = [payload["messages"][0]["content"] for _, _, payload in requests]
+        self.assertEqual(len(contents), 7)
+        self.assertTrue(all("outside corpus" not in content for content in contents))
+        self.assertEqual(contents[4].split("\n", 1)[1], ("local text " * 3000)[:32768])
+
+    def test_in_tree_symlink_cannot_supply_missing_corpus_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            corpus = Path(directory)
+            source = corpus / "source.txt"
+            source.write_text("local text " * 2000, encoding="utf-8")
+            (corpus / "alias.txt").symlink_to(source)
+            with fake_server() as (url, requests):
+                status, result = self.run_cli(url, "--prompt-source", directory)
+        self.assertEqual(status, 1)
+        self.assertRegex(result["errors"][0], r"^prompt source: .*32768")
+        self.assertEqual(requests, [])
+
     def test_cli_retry_without_rejected_field_is_flagged(self):
         for field in ("reasoning_effort", "stream_options"):
             with self.subTest(field=field):
