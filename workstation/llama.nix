@@ -47,7 +47,7 @@ let
     commonFlags = [
         "-ngl" "99" "--split-mode" "layer" "--tensor-split" "1,1"
         "-fa" "on" "--jinja" "--alias" "qwen4-35b"
-        "--cache-reuse" "256" "--cache-ram" "4096"
+        "--cache-reuse" "256" "--cache-ram" "8192"
     ];
     profiles = {
         agent = [ "-c" "65536" "-ub" "256" "-ctk" "q8_0" "-ctv" "q8_0" ];
@@ -67,6 +67,18 @@ let
     };
 in
 {
+    imports = [ ./strata.nix ];
+
+    options.workstation.llama.engine = lib.mkOption {
+        type = lib.types.enum [ "strata" "llama-cpp" ];
+        default = "strata";
+        description = ''
+            Which server holds the GPUs and answers on port 8080 (model id qwen4-35b).
+            Only one fits in 2x 8 GB. strata: faster writing and parallel requests;
+            llama-cpp: faster prompt reading, packaged in nixpkgs. See strata.nix.
+        '';
+    };
+
     options.workstation.llama.profile = lib.mkOption {
         type = lib.types.enum [ "agent" "fast" "long" "xl" "full" ];
         default = "agent";
@@ -89,7 +101,7 @@ in
     hardware.nvidia.nvidiaPersistenced = true;
 
     services.llama-cpp = {
-        enable = true;
+        enable = config.workstation.llama.engine == "llama-cpp";
         package = llamaCuda;
         model = "/var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
         host = "0.0.0.0";
@@ -98,18 +110,20 @@ in
         extraFlags = commonFlags ++ profiles.${config.workstation.llama.profile};
     };
 
-    systemd.services.llama-cpp.serviceConfig = {
-        SupplementaryGroups = [ "video" "render" ];
-        LimitMEMLOCK = "infinity";
-        # nixpkgs default is RestartSec=300: a crash would mean 5 minutes of downtime.
-        RestartSec = lib.mkForce 5;
-        OOMScoreAdjust = -500;
+    systemd.services.llama-cpp = lib.mkIf (config.workstation.llama.engine == "llama-cpp") {
+        serviceConfig = {
+            SupplementaryGroups = [ "video" "render" ];
+            LimitMEMLOCK = "infinity";
+            # nixpkgs default is RestartSec=300: a crash would mean 5 minutes of downtime.
+            RestartSec = lib.mkForce 5;
+            OOMScoreAdjust = -500;
+        };
     };
 
     # Keep the n-gram table (read from disk per token) fully in page cache, and drop
     # the 14.5 GB model file from cache: its weights live in VRAM, so caching it just
     # wastes RAM and evicts the n-gram table.
-    systemd.services.llama-cpp-cache = {
+    systemd.services.llama-cpp-cache = lib.mkIf (config.workstation.llama.engine == "llama-cpp") {
         description = "Pin llama.cpp n-gram table in page cache";
         wantedBy = [ "llama-cpp.service" ];
         after = [ "llama-cpp.service" ];
