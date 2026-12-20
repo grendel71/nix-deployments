@@ -34,7 +34,8 @@ let
             "--ple-gguf" "${llamaModels}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
             "--expert-profile" "${models}/expert-profile-40x256.bin"
             "--expert-cache" "auto"
-            "--prefill" "4096"
+            # Realistic prompt throughput rose 7.65% warm and 8.10% cold (workstation/strata/tune/RESULTS.md).
+            "--prefill" "2048"
             "--vram-reserve-mib" "512"
             # 128K per slot; the newest 32K positions of each conversation stay in
             # VRAM, the rest of the int8 K/V (~10 KB/token) in pinned RAM.

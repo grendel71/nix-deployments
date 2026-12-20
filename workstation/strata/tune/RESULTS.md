@@ -175,3 +175,77 @@ Pi wall times sum the five serial task times per trial. Pass counts use the exis
 | spec-min-p-0.7 | 179.134 s (5/5) | 135.542 s (5/5) | 157.338 | −11.29% |
 
 **No Task 5 setting met the adoption rule.** The 256 MiB reserve led the decode sweep at +0.36% and was 7.11% slower in median Pi wall time. The 0.3 confidence threshold led Pi at +2.72%, below both the 5% improvement floor and the observed reference spread. The reference for subsequent tuning remains fixed 2,048-token prefill with auto layer split, 512 MiB reserve, MTP depth 3 and confidence threshold 0.5.
+
+## Final configuration
+
+The December 20, 2026 confirmation compared production's 4,096-token prefill cap with a fixed 2,048-token cap. The final harness ran twice with a warm page cache and once after a cache drop using Task 3's realistic corpus, then once warm with the default synthetic prompt. The baseline is Task 3 for realistic prompts and Task 2 for synthetic prompts. Warm rows use medians where there are repeat runs. The fresh-prefix TTFT is the first request using a new prefix in each run. Reused-prefix TTFT is the immediate repeat.
+
+| Workload | Metric | Baseline 4,096 | Final 2,048 | Change |
+| --- | --- | ---: | ---: | ---: |
+| Realistic warm | Prompt (tok/s) | 491.55 | 529.15 | +7.65% |
+| Realistic warm | Decode median (tok/s) | 54.250 | 54.188 | -0.11% |
+| Realistic warm | Parallel-2 (tok/s) | 70.834 | 70.520 | -0.44% |
+| Realistic warm | Fresh-prefix TTFT (s) | 12.140 | 10.663 | -12.17% |
+| Realistic warm | Reused-prefix TTFT (s) | 0.101 | 0.098 | -3.04% |
+| Realistic cold | Prompt (tok/s) | 488.60 | 528.20 | +8.10% |
+| Realistic cold | Decode median (tok/s) | 54.241 | 54.183 | -0.11% |
+| Realistic cold | Parallel-2 (tok/s) | 70.928 | 70.315 | -0.86% |
+| Realistic cold | Fresh-prefix TTFT (s) | 12.188 | 10.667 | -12.48% |
+| Realistic cold | Reused-prefix TTFT (s) | 0.098 | 0.098 | +0.04% |
+| Synthetic warm | Prompt (tok/s) | 556.80 | 621.00 | +11.53% |
+| Synthetic warm | Decode median (tok/s) | 54.140 | 53.992 | -0.27% |
+| Synthetic warm | Parallel-2 (tok/s) | 70.569 | 70.426 | -0.20% |
+| Synthetic warm | Fresh-prefix TTFT (s) | 10.279 | 8.393 | -18.35% |
+| Synthetic warm | Reused-prefix TTFT (s) | 0.096 | 0.096 | -0.05% |
+
+| Workload | Metric | Baseline 4,096 | Final 2,048 |
+| --- | --- | ---: | ---: |
+| Realistic warm | RAM used / available (GiB) | 16 / 14 | 15 / 15 |
+| Realistic warm | VRAM GPU0 / GPU1 (MiB) | 7405 / 7309 | 7401 / 7305 |
+| Realistic warm | Used swap (MiB) / swap-outs | 0 / 0 | 0 / 0 |
+| Realistic warm | Quality gate | Pass, all runs | Pass, all runs |
+| Realistic cold | RAM used / available (GiB) | 16 / 15 | 14 / 17 |
+| Realistic cold | VRAM GPU0 / GPU1 (MiB) | 7403 / 7307 | 7401 / 7305 |
+| Realistic cold | Used swap (MiB) / swap-outs | 0 / 0 | 0 / 0 |
+| Realistic cold | Quality gate | Pass, all runs | Pass, all runs |
+| Synthetic warm | RAM used / available (GiB) | 16–17 / 14 | 15 / 15 |
+| Synthetic warm | VRAM GPU0 / GPU1 (MiB) | 7405 / 7309 | 7401 / 7305 |
+| Synthetic warm | Used swap (MiB) / swap-outs | 0 / 0 | 0 / 0 |
+| Synthetic warm | Quality gate | Pass, all runs | Pass, all runs |
+| Historical | Pi suite wall time and automated checks | 149.517 s (4/5), one trial | 141.376 s median (5/5 each), two trials |
+
+RAM and VRAM were sampled after model readiness. Swap use and cumulative swap-outs were zero before stopping production, after variant load and after the checks. The quality gate required the weather tool call, a roughly 40K-token needle recall and at least seven of eight exact answers. Every final run passed all eight exact-answer checks.
+
+The Pi row compares the December 19 production 128K run with the Task 5 reference, which already used the exact final override. The earlier run used the production provider and one trial. Task 5 used a loopback variant via an SSH tunnel and two trials at 132.035 s and 150.717 s. The 13.21% spread in those trials, the different run setup and the line-number check limitation described above limit what this historical comparison can establish.
+
+**Adopt `--prefill 2048`.** The warm realistic runs gained 7.90% and 7.39% in prompt throughput, with a median gain of 7.65%. The cold realistic run gained 8.10%. Each gain exceeded the 5% adoption floor and the measured warm baseline spreads of 0.557% in Task 2 and 0.102% for realistic prompts in Task 3. The largest regression in decode or parallel-2 across the four confirmation runs was under 1%. All four completed with empty benchmark error lists, passed quality and recorded zero swap use and swap-outs. The workstation system built successfully with `nix build .#nixosConfigurations.workstation.config.system.build.toplevel --no-link`. Production remains on 4,096-token chunks.
+
+### Verdicts from Tasks 3–5
+
+| Task | Variant | Verdict |
+| --- | --- | --- |
+| 3 | Q8 direct, realistic warm and cold | Production reference for placement and prompt compute. |
+| 3 | Q8 mmap | Rejected. Prompt throughput remained flat. |
+| 3 | IQ4 direct | Rejected. Prompt throughput remained flat. |
+| 3 | IQ4 mmap | Rejected. Decode fell 7.20%. |
+| 3 | IQ4 RAM, warm and cold | Rejected. Cold prompt throughput gained 6.10%, with a 5.31% decode loss. |
+| 3 | IQ4 RAM with reduced budgets, warm and cold | Rejected. Cold prompt throughput gained 6.22%, with a 5.63% decode loss. |
+| 3 | IQ4 RAM with reduced budgets, synthetic | Verification only. The 0.29% prompt gain was within the baseline spread. |
+| 4 | Dense F32 | Rejected. Prompt throughput remained flat and the logs showed no FP32 dispatch. |
+| 4 | Prefill 2,048, warm, cold and synthetic | Adopted. Warm and cold realistic prompt throughput gained 7.62% and 8.06% in Task 4. |
+| 4 | Prefill 8,192 | Rejected. Prompt throughput fell 18.71%. |
+| 4 | Pipeline ratio 2,048 with prefill 4,096 | Superseded by fixed 2,048-token chunks. Warm prompt throughput gained 5.71%. |
+| 4 | CPU prompt-expert share | Rejected. Prompt throughput gained 0.29%. |
+| 5 | Fixed prefill 2,048 | Reference for the decode and Pi sweeps. |
+| 5 | Prefill 2,048 with pipeline ratio 2,048 | Rejected. Prompt throughput fell 0.55% versus fixed 2,048-token chunks. |
+| 5 | VRAM reserve 256 MiB, including Pi rerun | Rejected. Decode gained at most 0.36% and median Pi wall time rose 7.11%. |
+| 5 | Layer boundary 18 | Rejected. Parallel-2 throughput fell 7.69%. |
+| 5 | Layer boundary 16 | Rejected. Parallel-2 throughput fell 13.35%. |
+| 5 | MTP depth 2 | Rejected. Decode fell 3.04% and median Pi wall time rose 1.33%. |
+| 5 | MTP depth 4 | Rejected. Decode fell 12.19% and median Pi wall time rose 33.16%. |
+| 5 | MTP confidence 0.3 | Rejected. Decode fell 1.69% and the 2.72% median Pi speedup was within the 13.21% reference spread. |
+| 5 | MTP confidence 0.7 | Rejected. Decode fell 3.36% and median Pi wall time rose 11.29%. |
+
+The Task 2 profile puts 39.2% of aggregate prompt GPU timelines in the MoE expert path, 32.8% in dense projections and 18.2% in attention and recurrence. The largest individually marked phase was the expert gate/up GEMM at 17.2%. Host PLE took 0.59% of prompt wall time in that synthetic profile. Task 3's RAM placements gained up to 6.22% on cold realistic prompt throughput, establishing a measurable n-gram placement effect for that workload. Verify accounted for 85.6% of single-request decode wall time and drafting for 10.3%. These shares are from the 4,096-token reference. Task 4 counted 970 fewer prefill loan slots with smaller chunks. Reduced expert-cache pressure as a cause of the prompt gain remains a hypothesis. The extent of exposed SSD wait in realistic prompts and the contribution of the cross-GPU hand-off to verify latency remain unmeasured.
+
+**Not done** — Strata code patches. The baseline profile resolved no individual kernel that dominated its workload.
