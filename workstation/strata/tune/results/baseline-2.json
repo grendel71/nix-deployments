@@ -1,0 +1,25 @@
+{
+  "label": "baseline-2",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T07:25:28.476745+00:00",
+  "decode_tps": [
+    50.07417895967788,
+    54.1637463338185,
+    54.65687829021557
+  ],
+  "decode_tps_median": 54.1637463338185,
+  "prompt_tokens": 8250,
+  "prompt_tps": 556.8,
+  "prompt_ttft_s": 14.853653949016007,
+  "parallel2_tps_total": 70.95452151853192,
+  "prefix_reuse_ttft_s": 0.09577012900263071,
+  "prefix_cold_ttft_s": 10.27937354700407,
+  "errors": [],
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

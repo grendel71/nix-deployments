@@ -1,0 +1,25 @@
+{
+  "label": "profile",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T07:37:10.637660+00:00",
+  "decode_tps": [
+    50.355743609037496,
+    54.22132596327549,
+    54.52339101228672
+  ],
+  "decode_tps_median": 54.22132596327549,
+  "prompt_tokens": 8248,
+  "prompt_tps": 547.2,
+  "prompt_ttft_s": 15.110690914996667,
+  "parallel2_tps_total": 70.72477272799186,
+  "prefix_reuse_ttft_s": 0.09543334800400771,
+  "prefix_cold_ttft_s": 10.58852091501467,
+  "errors": [],
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

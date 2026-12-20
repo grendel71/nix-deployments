@@ -1,0 +1,17 @@
+[kernel journal, UTC]
+Dec 20 07:32:24 workstation kernel: python3.13 (79613): drop_caches: 3
+
+[server.log]
+strata generate: PLE direct read probe: 29288 rows/s (fine)
+strata generate: session is up (engine 0.1.85)
+ready: http://127.0.0.1:8090/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens)
+
+[recovery.log]
+Running as unit: strata-tune.service; invocation ID: dde1df60b1204c06b9ee98c58d3e734c
+Restoring strata.service.
+
+[recovery-status]
+healthy
+
+[production-health.json]
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b", "family": "qwen4", "images": false, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
