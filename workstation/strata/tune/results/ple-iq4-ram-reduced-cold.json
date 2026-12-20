@@ -1,0 +1,26 @@
+{
+  "label": "ple-iq4-ram-reduced-cold",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:28:14.902207+00:00",
+  "decode_tps": [
+    51.067397761598436,
+    51.18740917709481,
+    54.09004502866067
+  ],
+  "decode_tps_median": 51.18740917709481,
+  "prompt_tokens": 9313,
+  "prompt_tps": 519.0,
+  "prompt_ttft_s": 17.996167220990174,
+  "parallel2_tps_total": 70.9672737534594,
+  "prefix_reuse_ttft_s": 0.09742661300697364,
+  "prefix_cold_ttft_s": 12.126297809008975,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

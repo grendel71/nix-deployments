@@ -1,19 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (( $# < 2 || $# > 3 )); then
-    echo "Usage: $0 NAME OVERRIDES.json [cold|warm]" >&2
+usage() {
+    echo "Usage: $0 NAME OVERRIDES.json [cold|warm] [-- BENCH_ARGS...]" >&2
     exit 2
-fi
+}
 
+(( $# >= 2 )) || usage
 name=$1
 overrides=$2
-mode=${3:-warm}
+shift 2
+mode=warm
+if (( $# )) && [[ $1 != -- ]]; then
+    mode=${1:-warm}
+    shift
+fi
 if [[ ! $name =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || $name == bin ||
       ( $mode != cold && $mode != warm ) ]]; then
     echo "Use a run name other than bin and a mode of cold or warm." >&2
     exit 2
 fi
+if (( $# )); then
+    [[ $1 == -- ]] || usage
+    shift
+fi
+bench_args=("$@")
 
 root=/var/lib/strata/tune
 run_dir=$root/$name
@@ -207,7 +218,7 @@ nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv > "$out/nvidi
 
 bench_status=0
 gate_status=0
-run_client "$bin/qwen_bench.py" --url "$url" --model "$model" --label "$name" \
+run_client "$bin/qwen_bench.py" "${bench_args[@]}" --url "$url" --model "$model" --label "$name" \
     --out "$out/bench.raw.json" || bench_status=$?
 run_client "$bin/quality_gate.py" --url "$url" --model "$model" \
     --out "$out/quality.json" || gate_status=$?

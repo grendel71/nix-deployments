@@ -1,0 +1,26 @@
+{
+  "label": "baseline-real-2",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T07:53:38.658236+00:00",
+  "decode_tps": [
+    50.371149504920645,
+    54.291809707809456,
+    54.58800497655546
+  ],
+  "decode_tps_median": 54.291809707809456,
+  "prompt_tokens": 9309,
+  "prompt_tps": 491.8,
+  "prompt_ttft_s": 18.979673708003247,
+  "parallel2_tps_total": 70.89903746726735,
+  "prefix_reuse_ttft_s": 0.098082082986366,
+  "prefix_cold_ttft_s": 12.17898582300404,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

@@ -1,5 +1,7 @@
 """Benchmark an OpenAI-compatible chat completions endpoint."""
 
+from __future__ import annotations
+
 import argparse
 import json
 import statistics
@@ -19,12 +21,38 @@ FILLER = (
     "sun sky sea bay fog dew mud ice air ant bee fly dry wet hot low "
 )
 OPTIONAL_FIELDS = ("reasoning_effort", "stream_options")
+PROMPT_READ_TOKENS = 8192
+PREFIX_TOKENS = 4096
 
 
-def build_prompt(n_tokens: int, nonce: str) -> str:
+def build_prompt(n_tokens: int, nonce: str, corpus: str | None = None) -> str:
     size = n_tokens * 4
-    filler = FILLER * ((size + len(FILLER) - 1) // len(FILLER))
-    return f"{nonce}\n{filler[:size]}"
+    if corpus is None:
+        corpus = FILLER * ((size + len(FILLER) - 1) // len(FILLER))
+    return f"{nonce}\n{corpus[:size]}"
+
+
+def read_prompt_source(directory: Path, size: int) -> str:
+    if not directory.is_dir():
+        raise ValueError(f"{directory} is not a directory")
+    parts = []
+    remaining = size
+    for path in sorted(directory.rglob("*"), key=lambda path: path.as_posix()):
+        if not path.is_file():
+            continue
+        try:
+            with path.open(encoding="utf-8") as source:
+                text = source.read(remaining)
+        except UnicodeDecodeError:
+            continue
+        if not text or "\0" in text:
+            continue
+        part = f"\n{text}" if parts else text
+        parts.append(part)
+        remaining -= len(part)
+        if remaining <= 0:
+            return "".join(parts)[:size]
+    raise ValueError(f"{directory} must provide at least {size} characters of UTF-8 text")
 
 
 def _sse_data(response):
@@ -144,6 +172,8 @@ def main(argv=None) -> int:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--api-key")
     parser.add_argument("--skip-parallel", action="store_true")
+    parser.add_argument("--prompt-source", metavar="DIR", type=Path,
+                        help="use UTF-8 corpus files for prompt-read and prefix requests")
     args = parser.parse_args(argv)
 
     result = {
@@ -181,6 +211,12 @@ def main(argv=None) -> int:
     status = 0
     phase = "warmup"
     try:
+        corpus = None
+        if args.prompt_source is not None:
+            phase = "prompt source"
+            result["prompt_source"] = str(args.prompt_source)
+            corpus = read_prompt_source(args.prompt_source, PROMPT_READ_TOKENS * 4)
+            phase = "warmup"
         chat(DECODE_PROMPT, 32)
         for run in range(3):
             phase = f"decode {run + 1}"
@@ -190,7 +226,7 @@ def main(argv=None) -> int:
         result["decode_tps_median"] = statistics.median(result["decode_tps"])
 
         phase = "prompt read"
-        sample = chat(build_prompt(8192, str(uuid4())), 1)
+        sample = chat(build_prompt(PROMPT_READ_TOKENS, str(uuid4()), corpus), 1)
         result["prompt_tokens"] = sample["prompt_tokens"]
         result["prompt_ttft_s"] = sample["ttft_s"]
         prompt_rate = (sample["timings"] or {}).get("prompt_per_second")
@@ -209,7 +245,7 @@ def main(argv=None) -> int:
                 tokens = first.result()["completion_tokens"] + second.result()["completion_tokens"]
                 result["parallel2_tps_total"] = tokens / (perf_counter() - started)
 
-        prefix = build_prompt(4096, str(uuid4()))
+        prefix = build_prompt(PREFIX_TOKENS, str(uuid4()), corpus)
         phase = "cold prefix"
         result["prefix_cold_ttft_s"] = chat(prefix, 1)["ttft_s"]
         phase = "reused prefix"

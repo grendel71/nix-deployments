@@ -1,0 +1,25 @@
+{
+  "label": "ple-iq4-ram-reduced-synthetic",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:32:33.448168+00:00",
+  "decode_tps": [
+    51.09653300553811,
+    51.31556981668891,
+    54.19169159072764
+  ],
+  "decode_tps_median": 51.31556981668891,
+  "prompt_tokens": 8250,
+  "prompt_tps": 558.4,
+  "prompt_ttft_s": 14.811315689003095,
+  "parallel2_tps_total": 71.15382086601964,
+  "prefix_reuse_ttft_s": 0.09580617898609489,
+  "prefix_cold_ttft_s": 10.306356907996815,
+  "errors": [],
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

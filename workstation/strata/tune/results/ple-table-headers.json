@@ -1,0 +1,40 @@
+[
+  {
+    "path": "/var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+    "file_bytes": 21760487616,
+    "gguf_version": 3,
+    "tensor_count": 1,
+    "matching_tensors": [
+      {
+        "name": "per_layer_token_embd.weight",
+        "shape": [
+          128,
+          160003584
+        ],
+        "type_id": 8,
+        "type_name": "Q8_0",
+        "offset": 0,
+        "bytes": 21760487424
+      }
+    ]
+  },
+  {
+    "path": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+    "file_bytes": 11520258240,
+    "gguf_version": 3,
+    "tensor_count": 1,
+    "matching_tensors": [
+      {
+        "name": "per_layer_token_embd.weight",
+        "shape": [
+          128,
+          160003584
+        ],
+        "type_id": 20,
+        "type_name": "IQ4_NL",
+        "offset": 0,
+        "bytes": 11520258048
+      }
+    ]
+  }
+]

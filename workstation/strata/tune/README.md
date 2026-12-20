@@ -8,9 +8,12 @@ The guard stops the variant and restores production when the runner requests rec
 /var/lib/strata/tune/bin/tune.sh smoke '{}' warm
 /var/lib/strata/tune/bin/tune.sh prefill-2048 '{"args":{"--prefill":2048}}' warm
 /var/lib/strata/tune/bin/tune.sh profile /var/lib/strata/tune/profile-overrides.json cold
+/var/lib/strata/tune/bin/tune.sh baseline-real '{}' warm -- --prompt-source /var/lib/strata/tune/corpus
 ```
 
 The second argument accepts a JSON file or an inline JSON object. `warm` is the default. `cold` syncs writes and drops the workstation's Linux page cache before starting the variant. The mode describes the start of the run. The cold and warm TTFT columns report the benchmark's first request for a fresh prefix and its repeat of the same prefix.
+
+Pass additional `qwen_bench.py` arguments after `--`. With `--prompt-source DIR`, the harness joins UTF-8 text files recursively in path order and uses the first 32,768 and 16,384 characters for the nominal 8K prompt-read and 4K prefix requests. The corpus must supply at least 32,768 characters. The two prompts start with distinct nonce lines, and the reuse request repeats the prefix verbatim. Decode prompts and the quality gate use their usual workloads.
 
 The runner reads the baseline and Python interpreter from `strata.service` and uses model ID `qwen4-35b`. Each attempt has a unique directory under `/var/lib/strata/tune/NAME/`. The `latest` symlink points to the newest attempt, including a failed configuration or preflight. `config.json` records the variant and `server.log` captures server and engine output. `mode.txt` and `load-seconds.txt` record cache mode and time to model readiness. `free.txt`, `nvidia-smi.csv`, and `swap.tsv` record memory after load. `swap.tsv` also samples used swap and the cumulative `pswpout` counter before the production stop and after the checks. `listener-pids.txt` identifies the verified listener. `health.json` and `production-health.json` record readiness of each service, and `recovery.log` contains the guard output. `bench.json` and `quality.json` contain the two check results.
 
@@ -21,6 +24,8 @@ NAME decode prompt par2 cold_ttft warm_ttft gate RAMused swap
 ```
 
 Throughputs are tokens per second, TTFT is in seconds, `RAMused` is the whole GiB from `free -g`, and `swap` is used MiB after load. The gate column reports `pass`, `fail`, or `invalid`. Swap growth, an increase in `pswpout`, or a listener ownership failure invalidates the measurement. An invalid benchmark shows `NA` for its metrics and records `valid: false` and an error in `bench.json`. The runner exits nonzero for an invalid benchmark, a failed quality gate, or failed production recovery.
+
+With `-- --skip-parallel`, the parallel-2 column is `NA`.
 
 ## Standalone CLIs
 

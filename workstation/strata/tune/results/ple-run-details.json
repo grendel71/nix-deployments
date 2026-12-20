@@ -1,0 +1,666 @@
+{
+  "baseline-real-1": {
+    "ended_utc": "2026-12-20T07:52:36Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T074832Z-t2o3p3",
+    "artifact_dir": "/var/lib/strata/tune/baseline-real-1/20261220T074832Z-t2o3p3",
+    "load_seconds": 62,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {},
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          16           0          11          26          14\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE direct read probe: 29427 rows/s (fine)",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.1 13.2 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9310 tokens = 0 reused + 9310 read in 18949 ms (491.3 tok/s), 1 generated in 24 ms (41.0 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4747 tokens = 0 reused + 4747 read in 12067 ms (393.4 tok/s), 1 generated in 24 ms (41.8 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4747 tokens = 4742 reused + 5 read in 67 ms (74.6 tok/s), 1 generated in 24 ms (42.4 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40092 tokens = 0 reused + 40092 read in 51787 ms (774.2 tok/s), 7 generated in 241 ms (29.1 tok/s), drafts accepted 2 of 6, 3 checkpoints",
+      "strata serve: conversation cache: parked 40098 tokens in 218.9 ms; parked=3 bytes=1231514056 evictions=0 snapshot_bytes=784066440 reused_kv_bytes=0"
+    ]
+  },
+  "baseline-real-2": {
+    "ended_utc": "2026-12-20T07:56:35Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T075236Z-wgHX3L",
+    "artifact_dir": "/var/lib/strata/tune/baseline-real-2/20261220T075236Z-wgHX3L",
+    "load_seconds": 57,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {},
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          16           1          11          25          14\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE direct read probe: 29113 rows/s (fine)",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.1 13.1 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 18 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9309 tokens = 0 reused + 9309 read in 18927 ms (491.8 tok/s), 1 generated in 25 ms (40.6 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4743 tokens = 0 reused + 4743 read in 12144 ms (390.6 tok/s), 1 generated in 24 ms (41.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4743 tokens = 4738 reused + 5 read in 68 ms (74.0 tok/s), 1 generated in 24 ms (42.4 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40087 tokens = 0 reused + 40087 read in 51894 ms (772.5 tok/s), 7 generated in 245 ms (28.6 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40093 tokens in 217.7 ms; parked=3 bytes=1231410728 evictions=0 snapshot_bytes=784014776 reused_kv_bytes=0"
+    ]
+  },
+  "baseline-real-cold": {
+    "ended_utc": "2026-12-20T08:00:21Z",
+    "mode": "cold",
+    "exit": 0,
+    "attempt": "20261220T075635Z-U8AbzL",
+    "artifact_dir": "/var/lib/strata/tune/baseline-real-cold/20261220T075635Z-U8AbzL",
+    "load_seconds": 58,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {},
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          16           0          11          26          15\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7403 MiB, 8192 MiB\n1, 7307 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE direct read probe: 29225 rows/s (fine)",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.1 13.1 13.1 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 9 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9309 tokens = 0 reused + 9309 read in 19053 ms (488.6 tok/s), 1 generated in 25 ms (40.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4750 tokens = 0 reused + 4750 read in 12153 ms (390.8 tok/s), 1 generated in 24 ms (41.5 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4750 tokens = 4745 reused + 5 read in 67 ms (74.5 tok/s), 1 generated in 24 ms (42.5 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40091 tokens = 0 reused + 40091 read in 51903 ms (772.4 tok/s), 7 generated in 295 ms (23.7 tok/s), drafts accepted 1 of 6, 3 checkpoints",
+      "strata serve: conversation cache: parked 40097 tokens in 222.5 ms; parked=3 bytes=1231565656 evictions=0 snapshot_bytes=784066424 reused_kv_bytes=0"
+    ]
+  },
+  "ple-q8-mmap": {
+    "ended_utc": "2026-12-20T08:04:19Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T080021Z-uT2Znq",
+    "artifact_dir": "/var/lib/strata/tune/ple-q8-mmap/20261220T080021Z-uT2Znq",
+    "load_seconds": 56,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-io": "mmap"
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          15           9          11          18          15\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.1 13.1 13.1) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9307 tokens = 0 reused + 9307 read in 18960 ms (490.9 tok/s), 1 generated in 24 ms (40.9 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4750 tokens = 0 reused + 4750 read in 12236 ms (388.2 tok/s), 1 generated in 24 ms (41.8 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4750 tokens = 4745 reused + 5 read in 68 ms (73.8 tok/s), 1 generated in 24 ms (42.5 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40089 tokens = 0 reused + 40089 read in 52256 ms (767.2 tok/s), 7 generated in 309 ms (22.7 tok/s), drafts accepted 1 of 8, 3 checkpoints",
+      "strata serve: conversation cache: parked 40095 tokens in 221.6 ms; parked=3 bytes=1231462424 evictions=0 snapshot_bytes=784014808 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-direct": {
+    "ended_utc": "2026-12-20T08:08:18Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T080419Z-2T8KJP",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-direct/20261220T080419Z-2T8KJP",
+    "load_seconds": 56,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf"
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          15           8          11          18          15\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE direct read probe: 28907 rows/s (fine)",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9311 tokens = 0 reused + 9311 read in 19003 ms (490.0 tok/s), 1 generated in 25 ms (40.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 0 reused + 4745 read in 12151 ms (390.5 tok/s), 1 generated in 24 ms (41.8 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 4740 reused + 5 read in 68 ms (73.8 tok/s), 1 generated in 38 ms (26.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40090 tokens = 0 reused + 40090 read in 52009 ms (770.8 tok/s), 7 generated in 234 ms (29.9 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40096 tokens in 220.6 ms; parked=3 bytes=1231467544 evictions=0 snapshot_bytes=784019944 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-mmap": {
+    "ended_utc": "2026-12-20T08:12:17Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T080818Z-RzkVac",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-mmap/20261220T080818Z-RzkVac",
+    "load_seconds": 56,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "mmap"
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          16           8          11          18          15\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.1 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9312 tokens = 0 reused + 9312 read in 18975 ms (490.8 tok/s), 1 generated in 25 ms (40.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 0 reused + 4745 read in 12144 ms (390.7 tok/s), 1 generated in 24 ms (41.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 4740 reused + 5 read in 67 ms (74.2 tok/s), 1 generated in 38 ms (26.3 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40090 tokens = 0 reused + 40090 read in 52248 ms (767.3 tok/s), 7 generated in 240 ms (29.2 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40096 tokens in 220.4 ms; parked=3 bytes=1231472680 evictions=0 snapshot_bytes=784019944 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-ram": {
+    "ended_utc": "2026-12-20T08:17:01Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T081217Z-9oZoE7",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-ram/20261220T081217Z-9oZoE7",
+    "load_seconds": 98,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "ram"
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          27           0          11          26           4\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE table locked in RAM (--ple-io ram) in 38.1 s",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 18 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9307 tokens = 0 reused + 9307 read in 17775 ms (523.6 tok/s), 1 generated in 24 ms (40.9 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 0 reused + 4745 read in 12162 ms (390.2 tok/s), 1 generated in 24 ms (41.9 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 4740 reused + 5 read in 68 ms (73.6 tok/s), 1 generated in 40 ms (25.1 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40085 tokens = 0 reused + 40085 read in 51990 ms (771.0 tok/s), 7 generated in 202 ms (34.6 tok/s), drafts accepted 3 of 5, 3 checkpoints",
+      "strata serve: conversation cache: parked 40091 tokens in 231.0 ms; parked=3 bytes=1231359112 evictions=0 snapshot_bytes=783963160 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-ram-reduced": {
+    "ended_utc": "2026-12-20T08:21:21Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T081706Z-eAmTSf",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-ram-reduced/20261220T081706Z-eAmTSf",
+    "load_seconds": 68,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "ram",
+      "--resident-budget-gib": 10,
+      "--conversation-cache-mib": 4096
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          26           0          11          27           4\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE table locked in RAM (--ple-io ram) in 9.5 s",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.2 13.1) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 18 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9309 tokens = 0 reused + 9309 read in 17812 ms (522.6 tok/s), 1 generated in 25 ms (40.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4746 tokens = 0 reused + 4746 read in 12136 ms (391.1 tok/s), 1 generated in 24 ms (41.8 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4746 tokens = 4741 reused + 5 read in 67 ms (74.3 tok/s), 1 generated in 39 ms (25.5 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40088 tokens = 0 reused + 40088 read in 52013 ms (770.7 tok/s), 7 generated in 235 ms (29.7 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40094 tokens in 235.2 ms; parked=3 bytes=1231462376 evictions=0 snapshot_bytes=784014792 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-ram-cold": {
+    "ended_utc": "2026-12-20T08:26:22Z",
+    "mode": "cold",
+    "exit": 0,
+    "attempt": "20261220T082128Z-UDceiY",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-ram-cold/20261220T082128Z-UDceiY",
+    "load_seconds": 105,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "ram"
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          26           0          11          27           5\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE table locked in RAM (--ple-io ram) in 39.7 s",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9310 tokens = 0 reused + 9310 read in 17958 ms (518.4 tok/s), 1 generated in 24 ms (40.9 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 0 reused + 4745 read in 12102 ms (392.1 tok/s), 1 generated in 24 ms (41.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4745 tokens = 4740 reused + 5 read in 68 ms (73.7 tok/s), 1 generated in 40 ms (25.0 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40085 tokens = 0 reused + 40085 read in 52029 ms (770.4 tok/s), 7 generated in 239 ms (29.3 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40091 tokens in 257.8 ms; parked=3 bytes=1231410744 evictions=0 snapshot_bytes=783963160 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-ram-reduced-cold": {
+    "ended_utc": "2026-12-20T08:31:15Z",
+    "mode": "cold",
+    "exit": 0,
+    "attempt": "20261220T082622Z-yt02mt",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-ram-reduced-cold/20261220T082622Z-yt02mt",
+    "load_seconds": 105,
+    "prompt_source": "/var/lib/strata/tune/corpus",
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "ram",
+      "--resident-budget-gib": 10,
+      "--conversation-cache-mib": 4096
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          26           0          11          27           4\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE table locked in RAM (--ple-io ram) in 39.6 s",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.1 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 9313 tokens = 0 reused + 9313 read in 17946 ms (519.0 tok/s), 1 generated in 25 ms (40.4 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4748 tokens = 0 reused + 4748 read in 12091 ms (392.7 tok/s), 1 generated in 24 ms (41.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4748 tokens = 4743 reused + 5 read in 67 ms (74.5 tok/s), 1 generated in 37 ms (26.9 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40089 tokens = 0 reused + 40089 read in 51799 ms (773.9 tok/s), 7 generated in 233 ms (30.0 tok/s), drafts accepted 2 of 6, 3 checkpoints",
+      "strata serve: conversation cache: parked 40095 tokens in 231.8 ms; parked=3 bytes=1231519192 evictions=0 snapshot_bytes=784014808 reused_kv_bytes=0"
+    ]
+  },
+  "ple-iq4-ram-reduced-synthetic": {
+    "ended_utc": "2026-12-20T08:35:31Z",
+    "mode": "warm",
+    "exit": 0,
+    "attempt": "20261220T083119Z-WiWTc3",
+    "artifact_dir": "/var/lib/strata/tune/ple-iq4-ram-reduced-synthetic/20261220T083119Z-WiWTc3",
+    "load_seconds": 69,
+    "prompt_source": null,
+    "engine_arg_overrides": {
+      "--ple-gguf": "/var/lib/strata/models/ngram-IQ4_NL.gguf",
+      "--ple-io": "ram",
+      "--resident-budget-gib": 10,
+      "--conversation-cache-mib": 4096
+    },
+    "free_after_load": "               total        used        free      shared  buff/cache   available\nMem:              31          26           0          11          27           4\nSwap:              0           0           0\n",
+    "gpu_memory_after_load": "index, memory.used [MiB], memory.total [MiB]\n0, 7405 MiB, 8192 MiB\n1, 7309 MiB, 8192 MiB\n",
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": "0",
+        "pswpout": "0"
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": "0",
+        "pswpout": "0"
+      }
+    ],
+    "production_health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b",
+      "family": "qwen4",
+      "images": false,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    },
+    "server_log_excerpt": [
+      "strata generate: PLE table locked in RAM (--ple-io ram) in 10.0 s",
+      "strata generate: layer split: CUDA1 PCIe probe 13.2 GB/s (best of 13.2 13.2 13.2 13.2) -> pcie_frac 0.36",
+      "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (1.60 GiB in all): CUDA0 0-19 (810 MiB freed) (the later cards trim in late_weights)",
+      "strata generate: layer split: CUDA1 loads the dense weights of layers 20-39 only",
+      "strata generate: layer split: CUDA1 holds its weights; 6.47 GiB free (its session follows)",
+      "strata generate: layer split: CUDA1 holds its weights, session [20, 40) and the head; 5.77 GiB free",
+      "strata generate: layer split: CUDA1 runs layers 20-39, expert cache 2969 slots (3.52 GiB), 2969 of its 5120 profiled pairs; slot 0 verified",
+      "strata generate: layer split: CUDA0 runs layers 0-19",
+      "FileExpertSource: mapped pinned cache complement ready: resident 5.91 GiB, pinned 5.91 GiB in 17 s; page-locked and mapped",
+      "strata generate: resident RAM mode: 5.91 GiB of experts in RAM (page-locked), 4624 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+      "strata serve: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+      "strata serve: prompt 8250 tokens = 0 reused + 8250 read in 14773 ms (558.4 tok/s), 1 generated in 25 ms (40.6 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4151 tokens = 0 reused + 4151 read in 10274 ms (404.0 tok/s), 1 generated in 24 ms (41.7 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 4151 tokens = 4146 reused + 5 read in 67 ms (74.8 tok/s), 1 generated in 36 ms (27.6 tok/s), drafts accepted 0 of 0, 1 checkpoints",
+      "strata serve: prompt 40092 tokens = 0 reused + 40092 read in 51778 ms (774.3 tok/s), 7 generated in 230 ms (30.5 tok/s), drafts accepted 2 of 7, 3 checkpoints",
+      "strata serve: conversation cache: parked 40098 tokens in 230.1 ms; parked=3 bytes=1210131784 evictions=0 snapshot_bytes=784066440 reused_kv_bytes=0"
+    ]
+  }
+}

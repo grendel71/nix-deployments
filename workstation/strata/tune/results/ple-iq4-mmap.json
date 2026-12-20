@@ -1,0 +1,26 @@
+{
+  "label": "ple-iq4-mmap",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:09:19.833017+00:00",
+  "decode_tps": [
+    50.34554029320016,
+    50.31466688504957,
+    53.22782319051843
+  ],
+  "decode_tps_median": 50.34554029320016,
+  "prompt_tokens": 9312,
+  "prompt_tps": 490.8,
+  "prompt_ttft_s": 19.025581540015992,
+  "parallel2_tps_total": 70.59426440095987,
+  "prefix_reuse_ttft_s": 0.09789619600633159,
+  "prefix_cold_ttft_s": 12.179751823015977,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

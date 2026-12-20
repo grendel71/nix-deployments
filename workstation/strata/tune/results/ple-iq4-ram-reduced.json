@@ -1,0 +1,26 @@
+{
+  "label": "ple-iq4-ram-reduced",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:18:19.639318+00:00",
+  "decode_tps": [
+    51.633296618589696,
+    51.67074102606617,
+    54.61710995929075
+  ],
+  "decode_tps_median": 51.67074102606617,
+  "prompt_tokens": 9309,
+  "prompt_tps": 522.6,
+  "prompt_ttft_s": 17.864825802011183,
+  "parallel2_tps_total": 71.27657817264435,
+  "prefix_reuse_ttft_s": 0.0980709930008743,
+  "prefix_cold_ttft_s": 12.170488781004678,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

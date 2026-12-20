@@ -10,12 +10,14 @@ HERE = Path(__file__).resolve().parent
 
 
 class TuneResultsTests(unittest.TestCase):
-    def test_cumulative_swap_out_invalidates_unchanged_swap_usage(self):
-        for final_pswpout, expected_status, expected_metrics in (
-            (84, 0, "50.000 550.000 70.000 10.000 0.100 pass"),
-            (85, 1, "NA NA NA NA NA invalid"),
+    def test_metrics_and_cumulative_swap_out(self):
+        for final_pswpout, parallel_tps, expected_status, expected_metrics in (
+            (84, 70, 0, "50.000 550.000 70.000 10.000 0.100 pass"),
+            (84, None, 0, "50.000 550.000 NA 10.000 0.100 pass"),
+            (85, 70, 1, "NA NA NA NA NA invalid"),
         ):
-            with self.subTest(final_pswpout=final_pswpout), tempfile.TemporaryDirectory() as directory:
+            with self.subTest(final_pswpout=final_pswpout, parallel_tps=parallel_tps), \
+                    tempfile.TemporaryDirectory() as directory:
                 out = Path(directory)
                 (out / "swap.tsv").write_text(
                     "phase\tused_KiB\tpswpout\nbefore_stop\t0\t84\nafter_load\t0\t84\n"
@@ -23,7 +25,8 @@ class TuneResultsTests(unittest.TestCase):
                 )
                 (out / "free.txt").write_text("total used free\nMem: 31 15 4\n")
                 (out / "bench.raw.json").write_text(json.dumps({
-                    "errors": [], "decode_tps_median": 50, "prompt_tps": 550, "parallel2_tps_total": 70,
+                    "errors": [], "decode_tps_median": 50, "prompt_tps": 550,
+                    "parallel2_tps_total": parallel_tps,
                     "prefix_cold_ttft_s": 10, "prefix_reuse_ttft_s": 0.1,
                 }))
                 run = subprocess.run(

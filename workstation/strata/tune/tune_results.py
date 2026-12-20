@@ -44,7 +44,10 @@ def publish(out, bench_status, listener_ok):
 
 def main(out, name, bench_status, gate_status, listener_ok):
     bench, swap_kib = publish(out, bench_status, listener_ok)
-    metrics = [f"{bench[key]:.3f}" for key in METRICS] if bench["valid"] else ["NA"] * len(METRICS)
+    metrics = []
+    for key in METRICS:
+        value = bench[key] if bench["valid"] else None
+        metrics.append(f"{value:.3f}" if value is not None else "NA")
     gate = "pass" if gate_status == 0 else "fail"
     if bench["swap"]["grew"] or not listener_ok:
         gate = "invalid"

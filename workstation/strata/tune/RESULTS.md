@@ -62,8 +62,52 @@ The per-request verify line includes 11.95 ms/window of GPU-reach wait (36.9% of
 
 | Task | Scope from this profile |
 | --- | --- |
-| 3. N-gram placement | **Reduced.** Run only `ple-iq4-mmap` warm and cold. The smaller table makes page-cache residency more plausible without locking the full table in RAM. The measured host PLE phase was under 1% for both target prompt sizes. |
+| 3. N-gram placement | **Full.** The follow-up uses code and documentation prompts to exercise a wider range of rows than the repeating synthetic prompt in this profile. See the placement sweep below. |
 | 4. Prompt compute | **Full.** Prioritize this for prompt throughput. MoE, dense projection and attention/recurrence phases account for 90.2% of the aggregate prompt GPU timelines. |
 | 5. Decode and VRAM | **Full.** Verify dominates single-request decode and drafting takes 10.3%. Treat VRAM placement and layer-split changes as benchmark experiments because hand-off latency remains unresolved. |
 
-The baseline and profile use repetitive prompts and one short decode workload. The under-5% finding for n-gram placement applies to these prompt measurements. Run the reduced placement check first so prompt variants inherit its outcome, then run the prompt and decode sweeps in the plan's dependency order.
+The baseline and profile use repetitive prompts and one short decode workload. The measured PLE share applies to these prompt measurements. The placement sweep informs the prompt and decode sweeps that follow it.
+
+## N-gram table placement
+
+The realistic workload uses 32,768 and 16,384 characters of interleaved Strata C++, Strata documentation, and NixOS modules from a 2.1 MB corpus. Distinct UUID lines start the prompt read and the fresh prefix. The reuse request repeats the prefix. The realistic baseline measured 9,309–9,310 and 4,743–4,750 tokens on these requests. Results compare warm starts to the warm realistic median and cold starts to the cold realistic baseline. The kernel page cache is dropped before model load on cold starts. Earlier requests in each run can populate PLE caches before the fresh-prefix request. [Corpus manifest](results/ple-corpus-manifest.tsv)
+
+Strata's GGUF reader identified `per_layer_token_embd.weight` with shape `[128, 160003584]` in both the 21.76 GB production Q8_0 shard and the 11.52 GB Unsloth IQ4_NL shard. The IQ4_NL file is installed at `/var/lib/strata/models/ngram-IQ4_NL.gguf`. [GGUF headers](results/ple-table-headers.json)
+
+| Baseline | Decode tok/s | Prompt tok/s | Parallel-2 tok/s | Fresh prefix TTFT (s) | Reused prefix TTFT (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Realistic warm 1](results/baseline-real-1.json) | 54.208 | 491.3 | 70.768 | 12.102 | 0.103 |
+| [Realistic warm 2](results/baseline-real-2.json) | 54.292 | 491.8 | 70.899 | 12.179 | 0.098 |
+| Realistic warm median | 54.250 | 491.55 | 70.834 | 12.140 | 0.101 |
+| [Realistic cold](results/baseline-real-cold.json) | 54.241 | 488.6 | 70.928 | 12.188 | 0.098 |
+| Synthetic warm median, Task 2 | 54.140 | 556.8 | 70.569 | 10.279 | 0.096 |
+| [Synthetic cold, Task 2](results/baseline-cold.json) | 54.089 | 556.5 | 70.649 | 10.328 | 0.095 |
+
+The realistic warm spread was 0.155% for decode, 0.102% for prompt throughput, 0.185% for parallel-2 and 0.636% for fresh-prefix TTFT. All were below the 5% adoption threshold. The cold realistic prompt contained 12.8% more tokens and its prefix 14.3% more tokens than the cold synthetic sample. The raw workload comparison includes the cost of those additional tokens.
+
+### Warm placement sweep
+
+| Variant | Decode tok/s | Prompt tok/s | Parallel-2 tok/s | Fresh prefix TTFT (s) | Reused prefix TTFT (s) | Load (s) | Used / available RAM (GiB) | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Q8 mmap](results/ple-q8-mmap.json) | 52.795 | 490.9 | 70.816 | 12.278 | 0.099 | 56 | 15 / 15 | [Pass](results/ple-q8-mmap-quality.json) |
+| [IQ4 direct](results/ple-iq4-direct.json) | 51.905 | 490.0 | 70.148 | 12.188 | 0.099 | 56 | 15 / 15 | [Pass](results/ple-iq4-direct-quality.json) |
+| [IQ4 mmap](results/ple-iq4-mmap.json) | 50.346 | 490.8 | 70.594 | 12.180 | 0.098 | 56 | 16 / 15 | [Pass](results/ple-iq4-mmap-quality.json) |
+| [IQ4 RAM](results/ple-iq4-ram.json) | 51.723 | 523.6 | 71.362 | 12.197 | 0.098 | 98 | 27 / 4 | [Pass](results/ple-iq4-ram-quality.json) |
+| [IQ4 RAM, 10 GiB resident and 4 GiB conversation budgets](results/ple-iq4-ram-reduced.json) | 51.671 | 522.6 | 71.277 | 12.170 | 0.098 | 68 | 26 / 4 | [Pass](results/ple-iq4-ram-reduced-quality.json) |
+
+Both RAM runs confirmed the PLE table was locked. They improved long prompt throughput by 6.52% and 6.32% over Q8 direct and led the warm sweep by the mean of the two target metrics' percentage gains. Fresh-prefix TTFT moved by less than its warm baseline spread. IQ4 mmap regressed single-request decode by 7.20%. Used swap and `pswpout` stayed at zero on all five runs.
+
+### Cold verification and adoption
+
+| Cold variant | Decode tok/s | Prompt tok/s | Parallel-2 tok/s | Fresh prefix TTFT (s) | Reused prefix TTFT (s) | Load (s) | Used / available RAM (GiB) | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [IQ4 RAM](results/ple-iq4-ram-cold.json) | 51.362 | 518.4 | 71.264 | 12.137 | 0.098 | 105 | 26 / 5 | [Pass](results/ple-iq4-ram-cold-quality.json) |
+| [IQ4 RAM, reduced budgets](results/ple-iq4-ram-reduced-cold.json) | 51.187 | 519.0 | 70.967 | 12.126 | 0.097 | 105 | 26 / 4 | [Pass](results/ple-iq4-ram-reduced-cold-quality.json) |
+
+**No setting met the adoption rule.** Against the cold realistic baseline, the two RAM variants gained 6.10% and 6.22% in prompt throughput, improved fresh-prefix TTFT by 0.42% and 0.51%, and lost 5.31% and 5.63% in decode. The TTFT changes are smaller than the baseline's warm spread, and both decode losses exceed the 5% ceiling. Both cold runs passed quality with zero swap use and swap-outs. Model readiness took 47 s longer than the cold baseline.
+
+With the same IQ4 table, locking the table in RAM improved the warm prompt rate from 490.0 to 523.6 tok/s and shortened the long prompt's TTFT by 1.23 s. Shrinking the table with direct reads or switching either table to mmap gave little change in prefill throughput. The fresh prefix follows the long read, which exercises overlapping rows and can leave them cached. The throughput result identifies a cost under this long-prompt workload. The fresh-prefix result bounds the gain in the benchmark's later request.
+
+The reduced-budget setting held the same 5.91 GiB pinned expert complement and uses a 4 GiB conversation-cache ceiling. Both warm RAM runs had 4 GiB available after load, and their parked snapshots reached about 1.2 GB during the checks. [Per-attempt diagnostics](results/ple-run-details.json)
+
+The reduced-budget RAM setting led the cold prompt comparison and was rerun with the default synthetic prompt. On a warm start it delivered 558.4 prompt tok/s and 10.306 s fresh-prefix TTFT versus 556.8 tok/s and 10.279 s in Task 2's warm baseline. The 0.29% throughput gain is within Task 2's 0.557% warm spread. The run passed quality with zero swap activity. [Synthetic rerun](results/ple-iq4-ram-reduced-synthetic.json) · [Quality gate](results/ple-iq4-ram-reduced-synthetic-quality.json)

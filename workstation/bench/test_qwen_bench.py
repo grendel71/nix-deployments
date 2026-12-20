@@ -137,6 +137,38 @@ class QwenBenchTests(unittest.TestCase):
         self.assertNotEqual(prompt.splitlines()[0], cold.splitlines()[0])
         self.assertEqual(cold, reuse)
 
+    def test_cli_uses_sorted_corpus_for_long_prompts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            corpus = Path(directory)
+            (corpus / "z.txt").write_text("later file " * 4000, encoding="utf-8")
+            (corpus / "a").mkdir()
+            (corpus / "a" / "source.cpp").write_text("first file " * 1000, encoding="utf-8")
+            (corpus / "b.bin").write_bytes(b"\x00\xff")
+            (corpus / "c").touch()
+            with fake_server() as (url, requests):
+                status, result = self.run_cli(url, "--skip-parallel", "--prompt-source", str(corpus))
+        self.assertEqual(status, 0, result["errors"])
+        contents = [payload["messages"][0]["content"] for _, _, payload in requests]
+        self.assertEqual(contents[:4], ["Write a long story about a lighthouse keeper."] * 4)
+        prompt, prefix, reused = contents[4:]
+        prompt_nonce, prompt_body = prompt.split("\n", 1)
+        prefix_nonce, prefix_body = prefix.split("\n", 1)
+        expected = "first file " * 1000 + "\n" + "later file " * 4000
+        self.assertEqual(prompt_body, expected[:8192 * 4])
+        self.assertEqual(prefix_body, expected[:4096 * 4])
+        self.assertTrue(prompt_nonce and prefix_nonce)
+        self.assertNotEqual(prompt_nonce, prefix_nonce)
+        self.assertEqual(prefix, reused)
+
+    def test_cli_rejects_a_corpus_too_small_for_the_long_prompt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "tiny.md").write_text("too little text", encoding="utf-8")
+            with fake_server() as (url, requests):
+                status, result = self.run_cli(url, "--prompt-source", directory)
+        self.assertEqual(status, 1)
+        self.assertRegex(result["errors"][0], r"^prompt source: .*32768")
+        self.assertEqual(requests, [])
+
     def test_cli_retry_without_rejected_field_is_flagged(self):
         for field in ("reasoning_effort", "stream_options"):
             with self.subTest(field=field):
