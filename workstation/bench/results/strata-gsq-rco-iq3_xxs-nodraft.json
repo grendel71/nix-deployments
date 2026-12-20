@@ -1,0 +1,19 @@
+{
+  "label": "strata-gsq-rco-iq3_xxs-nodraft",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+  "started": "2026-12-20T00:12:46.917653+00:00",
+  "decode_tps": [
+    42.873554389617034,
+    43.78986635311631,
+    43.83372382725264
+  ],
+  "decode_tps_median": 43.78986635311631,
+  "prompt_tokens": 8247,
+  "prompt_tps": 580.1,
+  "prompt_ttft_s": 14.253445394000664,
+  "parallel2_tps_total": 71.26631417746951,
+  "prefix_reuse_ttft_s": 0.09570861300016986,
+  "prefix_cold_ttft_s": 9.87401888200111,
+  "errors": []
+}
