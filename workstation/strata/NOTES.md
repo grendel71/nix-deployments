@@ -152,3 +152,7 @@ Measured through `ssh -N -L 8090:127.0.0.1:8090 root@192.168.1.156` against mode
 ### Restore
 
 `/var/lib/strata/eval/restore-llama.sh` stopped `strata-serve.service`, started `llama-cpp.service`, and confirmed `http://127.0.0.1:8080/health` returned `{"status":"ok"}`. The local SSH tunnel was closed.
+
+## Correction: what the "nodraft" run turned off
+
+`strata-gsq-rco-iq3_xxs-nodraft` removed only the MTP drafter (`mtp: false`, no `--mtp`). The engine rejects `--spec 0`, so the run used `--spec 2` without `--suffix-draft 0`. That leaves the engine's suffix-lookup drafter at its default (3), which drafts from text already in the context (`terminal/serve/kqp_default.py:427,467`). So that run measures **MTP off, suffix lookup at its default**, not drafting fully off. Its 43.79 tok/s decode is not a no-speculation number. A run fully off would need `--suffix-draft 0` too, and that wasn't measured.
