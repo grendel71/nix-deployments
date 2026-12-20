@@ -1,0 +1,26 @@
+{
+  "label": "t5-spec-min-p-0.3",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T10:07:50.846151+00:00",
+  "decode_tps": [
+    50.40921544399827,
+    55.914268057716455,
+    53.154813324553864
+  ],
+  "decode_tps_median": 53.154813324553864,
+  "prompt_tokens": 9310,
+  "prompt_tps": 528.1,
+  "prompt_ttft_s": 17.680644099018537,
+  "parallel2_tps_total": 71.15295578885335,
+  "prefix_reuse_ttft_s": 0.11374426301335916,
+  "prefix_cold_ttft_s": 10.675670848984737,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

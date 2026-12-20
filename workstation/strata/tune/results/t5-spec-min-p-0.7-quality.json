@@ -1,0 +1,7 @@
+{
+  "tool_call": true,
+  "needle": true,
+  "qa_correct": 8,
+  "qa_total": 8,
+  "pass": true
+}

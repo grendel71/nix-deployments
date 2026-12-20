@@ -135,3 +135,43 @@ The pipeline planner split the long prompt into 3,328-token chunks and the fresh
 **Adopt `--prefill 2048` for subsequent tuning.** The warm winner met the adoption criteria on both realistic starts. From a cold start it reached 528.0 prompt tok/s (+8.06%), 54.263 decode tok/s (+0.04%) and 70.601 parallel-2 tok/s (−0.46%) against Task 3's cold realistic baseline. Fresh-prefix TTFT fell from 12.188 s to 10.683 s (−12.35%). The kernel recorded the page-cache drop before model load. Both runs passed the quality gate and recorded zero swap use and swap-outs. [Cold benchmark](results/prefill-2048-cold.json) · [Cold quality gate](results/prefill-2048-cold-quality.json)
 
 On a warm start with the default synthetic prompt, the winner reached 625.4 prompt tok/s (+12.32%) and 8.369 s fresh-prefix TTFT (−18.59%) against Task 2's warm medians. Decode was 54.171 tok/s (+0.06%) and parallel-2 was 70.306 tok/s (−0.37%). This run also passed the quality gate with zero swap activity. [Synthetic benchmark](results/prefill-2048-synthetic.json) · [Synthetic quality gate](results/prefill-2048-synthetic-quality.json)
+
+## Decode path and VRAM placement
+
+The December 20, 2026 sweep used the production configuration with `--prefill 2048` and the realistic corpus. Each engine started warm. The first variant added `--prefill-pipe 2048`. Prompt throughput fell 0.55%, so the decode trials used the fixed 2,048-token baseline. The engine's automatic layer boundary was 20. The two explicit splits moved two and four layers from CUDA0 (PCIe x4) to CUDA1 (PCIe x16).
+
+For the confidence trials, the pinned server's managed Qwen4 MTP route would append a threshold of 0.5. The trial configs cleared the managed MTP path and supplied the same MTP runtime and depth in the engine arguments along with `--spec-min-p 0.3` or `--spec-min-p 0.7`. The effective launch arguments changed only the requested confidence threshold.
+
+### Warm benchmark
+
+Throughput changes use the warm 2,048-token reference. The reserve setting had the highest decode rate among the non-drafting candidates that passed the quality and throughput guardrails. It was restarted for a second harness run and two Pi trials.
+
+| Attempt | Decode tok/s | Prompt tok/s | Parallel-2 tok/s | Long prompt TTFT (s) | Fresh prefix TTFT (s) | Reused prefix TTFT (s) | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [baseline](results/t5-baseline.json) | 54.070 | 529.8 | 70.847 | 17.632 | 10.645 | 0.097 | [Pass](results/t5-baseline-quality.json) |
+| [prefill2048-pipe](results/t5-prefill2048-pipe.json) | 54.183 (+0.21%) | 526.9 (−0.55%) | 70.661 (−0.26%) | 17.723 | 10.695 | 0.098 | [Pass](results/t5-prefill2048-pipe-quality.json) |
+| [vram-reserve-256](results/t5-vram-reserve-256.json) | 54.262 (+0.36%) | 532.0 (+0.42%) | 70.241 (−0.86%) | 17.548 | 10.616 | 0.098 | [Pass](results/t5-vram-reserve-256-quality.json) |
+| [layer-split-18](results/t5-layer-split-18.json) | 53.647 (−0.78%) | 507.8 (−4.15%) | 65.401 (−7.69%) | 18.386 | 10.859 | 0.097 | [Pass](results/t5-layer-split-18-quality.json) |
+| [layer-split-16](results/t5-layer-split-16.json) | 52.900 (−2.16%) | 485.9 (−8.29%) | 61.390 (−13.35%) | 19.213 | 11.170 | 0.097 | [Pass](results/t5-layer-split-16-quality.json) |
+| [vram-reserve-256-pi](results/t5-vram-reserve-256-pi.json) | 54.203 (+0.25%) | 534.3 (+0.85%) | 70.541 (−0.43%) | 17.479 | 10.591 | 0.097 | [Pass](results/t5-vram-reserve-256-pi-quality.json) |
+| [spec-2](results/t5-spec-2.json) | 52.425 (−3.04%) | 529.5 (−0.06%) | 70.511 (−0.47%) | 17.638 | 10.666 | 0.098 | [Pass](results/t5-spec-2-quality.json) |
+| [spec-4](results/t5-spec-4.json) | 47.480 (−12.19%) | 530.2 (+0.08%) | 71.078 (+0.33%) | 17.615 | 10.655 | 0.098 | [Pass](results/t5-spec-4-quality.json) |
+| [spec-min-p-0.3](results/t5-spec-min-p-0.3.json) | 53.155 (−1.69%) | 528.1 (−0.32%) | 71.153 (+0.43%) | 17.681 | 10.676 | 0.114 | [Pass](results/t5-spec-min-p-0.3-quality.json) |
+| [spec-min-p-0.7](results/t5-spec-min-p-0.7.json) | 52.254 (−3.36%) | 527.8 (−0.38%) | 69.796 (−1.48%) | 17.692 | 10.675 | 0.098 | [Pass](results/t5-spec-min-p-0.7-quality.json) |
+
+The reference's expert-cache hits were 97.3%, 99.0% and 99.3% on the three timed single-request decodes. The 256 MiB reserve measured 97.9%, 98.8% and 99.3%. Boundary 18 measured 94.7%, 97.6% and 98.6%. Boundary 16 measured 94.4%, 97.8% and 97.7%. The manual splits lowered parallel-2 throughput by 7.69% and 13.35%. Every attempt passed the quality gate, with zero swap use and swap-outs. [Effective arguments, memory, draft counts and per-task checks](results/t5-run-details.json)
+
+### Pi trials and adoption
+
+Pi wall times sum the five serial task times per trial. Pass counts use the existing automated checker. The two reference trials had a 13.21% spread. The read-only task's checker accepted some answers with an incorrect line number because the expected number appeared elsewhere in the answer.
+
+| Pi attempt | Trial 1 | Trial 2 | Median (s) | Wall reduction |
+| --- | ---: | ---: | ---: | ---: |
+| baseline | 132.035 s (5/5) | 150.717 s (5/5) | 141.376 | — |
+| vram-reserve-256-pi | 151.429 s (5/5) | 151.437 s (5/5) | 151.433 | −7.11% |
+| spec-2 | 144.959 s (5/5) | 141.542 s (5/5) | 143.251 | −1.33% |
+| spec-4 | 149.513 s (5/5) | 227.005 s (5/5) | 188.259 | −33.16% |
+| spec-min-p-0.3 | 151.557 s (5/5) | 123.517 s (5/5) | 137.537 | +2.72% |
+| spec-min-p-0.7 | 179.134 s (5/5) | 135.542 s (5/5) | 157.338 | −11.29% |
+
+**No Task 5 setting met the adoption rule.** The 256 MiB reserve led the decode sweep at +0.36% and was 7.11% slower in median Pi wall time. The 0.3 confidence threshold led Pi at +2.72%, below both the 5% improvement floor and the observed reference spread. The reference for subsequent tuning remains fixed 2,048-token prefill with auto layer split, 512 MiB reserve, MTP depth 3 and confidence threshold 0.5.

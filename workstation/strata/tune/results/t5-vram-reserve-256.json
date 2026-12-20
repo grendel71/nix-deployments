@@ -1,0 +1,26 @@
+{
+  "label": "t5-vram-reserve-256",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T09:27:45.348448+00:00",
+  "decode_tps": [
+    49.838525532906125,
+    54.26186375913364,
+    54.65894882914072
+  ],
+  "decode_tps_median": 54.26186375913364,
+  "prompt_tokens": 9308,
+  "prompt_tps": 532.0,
+  "prompt_ttft_s": 17.54847329200129,
+  "parallel2_tps_total": 70.24080477015693,
+  "prefix_reuse_ttft_s": 0.09776104800403118,
+  "prefix_cold_ttft_s": 10.616162752005039,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

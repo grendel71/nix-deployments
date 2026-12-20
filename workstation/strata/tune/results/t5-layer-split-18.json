@@ -1,0 +1,26 @@
+{
+  "label": "t5-layer-split-18",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T09:31:41.011167+00:00",
+  "decode_tps": [
+    49.2161616278514,
+    53.646690705963316,
+    54.10032461322195
+  ],
+  "decode_tps_median": 53.646690705963316,
+  "prompt_tokens": 9309,
+  "prompt_tps": 507.8,
+  "prompt_ttft_s": 18.385916370985797,
+  "parallel2_tps_total": 65.40135641712746,
+  "prefix_reuse_ttft_s": 0.09676281499559991,
+  "prefix_cold_ttft_s": 10.85898008197546,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

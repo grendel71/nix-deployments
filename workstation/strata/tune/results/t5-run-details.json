@@ -1,0 +1,1297 @@
+{
+  "t5-baseline": {
+    "attempt": "t5-baseline/20261220T091408Z-6mCwH6",
+    "overrides": {
+      "args": {
+        "--prefill": "2048"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 53,
+    "ram_used_gib": 14,
+    "ram_available_gib": 16,
+    "gpu_used_mib": [
+      7401,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.3,
+      99.0,
+      99.3
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 104,
+        "proposed": 204
+      },
+      {
+        "accepted": 108,
+        "proposed": 209
+      },
+      {
+        "accepted": 106,
+        "proposed": 195
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 132035,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 38616,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 8995,
+            "cached_tokens": 34272,
+            "output_tokens": 663,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 25863,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 3949,
+            "cached_tokens": 23176,
+            "output_tokens": 910,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 24332,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4192,
+            "cached_tokens": 29832,
+            "output_tokens": 567,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 22221,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6024,
+            "cached_tokens": 17411,
+            "output_tokens": 205,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 21003,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 4181,
+            "cached_tokens": 22547,
+            "output_tokens": 429,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 150717,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 17719,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 4,
+            "input_tokens": 3946,
+            "cached_tokens": 22198,
+            "output_tokens": 327,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 26645,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 3968,
+            "cached_tokens": 23287,
+            "output_tokens": 977,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 23128,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4192,
+            "cached_tokens": 29688,
+            "output_tokens": 531,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 23683,
+            "exit": 0,
+            "turns": 2,
+            "tool_calls": 1,
+            "input_tokens": 5981,
+            "cached_tokens": 8817,
+            "output_tokens": 353,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 59542,
+            "exit": 0,
+            "turns": 8,
+            "tool_calls": 7,
+            "input_tokens": 9853,
+            "cached_tokens": 77629,
+            "output_tokens": 1687,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  },
+  "t5-prefill2048-pipe": {
+    "attempt": "t5-prefill2048-pipe/20261220T092250Z-SXc7yP",
+    "overrides": {
+      "args": {
+        "--prefill": "2048",
+        "--prefill-pipe": "2048"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --prefill-pipe 2048 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 54,
+    "ram_used_gib": 15,
+    "ram_available_gib": 15,
+    "gpu_used_mib": [
+      7401,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.3,
+      99.0,
+      99.3
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 104,
+        "proposed": 204
+      },
+      {
+        "accepted": 108,
+        "proposed": 209
+      },
+      {
+        "accepted": 106,
+        "proposed": 195
+      }
+    ],
+    "pi": []
+  },
+  "t5-vram-reserve-256": {
+    "attempt": "t5-vram-reserve-256/20261220T092647Z-gTuwtA",
+    "overrides": {
+      "args": {
+        "--prefill": "2048",
+        "--vram-reserve-mib": "256"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 256 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.3 ms per decode window; the caches hold 8988 of 10240 profiled pairs (~99.5% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 53,
+    "ram_used_gib": 14,
+    "ram_available_gib": 16,
+    "gpu_used_mib": [
+      7655,
+      7559
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.9,
+      98.8,
+      99.3
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 93,
+        "proposed": 186
+      },
+      {
+        "accepted": 105,
+        "proposed": 184
+      },
+      {
+        "accepted": 104,
+        "proposed": 184
+      }
+    ],
+    "pi": []
+  },
+  "t5-layer-split-18": {
+    "attempt": "t5-layer-split-18/20261220T093045Z-ehtbey",
+    "overrides": {
+      "args": {
+        "--prefill": "2048"
+      },
+      "config": {
+        "layer_split": "18"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split 18 --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": null,
+    "layer_split_log": "0-17 (CUDA0), 18-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 51,
+    "ram_used_gib": 15,
+    "ram_available_gib": 15,
+    "gpu_used_mib": [
+      7053,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      94.7,
+      97.6,
+      98.6
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 96,
+        "proposed": 178
+      },
+      {
+        "accepted": 101,
+        "proposed": 190
+      },
+      {
+        "accepted": 100,
+        "proposed": 199
+      }
+    ],
+    "pi": []
+  },
+  "t5-layer-split-16": {
+    "attempt": "t5-layer-split-16/20261220T093444Z-fEFocO",
+    "overrides": {
+      "args": {
+        "--prefill": "2048"
+      },
+      "config": {
+        "layer_split": "16"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split 16 --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": null,
+    "layer_split_log": "0-15 (CUDA0), 16-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 52,
+    "ram_used_gib": 16,
+    "ram_available_gib": 14,
+    "gpu_used_mib": [
+      6311,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      94.4,
+      97.8,
+      97.7
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 97,
+        "proposed": 203
+      },
+      {
+        "accepted": 103,
+        "proposed": 190
+      },
+      {
+        "accepted": 99,
+        "proposed": 179
+      }
+    ],
+    "pi": []
+  },
+  "t5-vram-reserve-256-pi": {
+    "attempt": "t5-vram-reserve-256-pi/20261220T093848Z-bhfNk9",
+    "overrides": {
+      "args": {
+        "--prefill": "2048",
+        "--vram-reserve-mib": "256"
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 256 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.3 ms per decode window; the caches hold 8988 of 10240 profiled pairs (~99.5% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 53,
+    "ram_used_gib": 14,
+    "ram_available_gib": 16,
+    "gpu_used_mib": [
+      7655,
+      7559
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.9,
+      98.8,
+      99.3
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 93,
+        "proposed": 186
+      },
+      {
+        "accepted": 105,
+        "proposed": 184
+      },
+      {
+        "accepted": 104,
+        "proposed": 184
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 151429,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 38838,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 9019,
+            "cached_tokens": 34299,
+            "output_tokens": 678,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 43998,
+            "exit": 0,
+            "turns": 10,
+            "tool_calls": 9,
+            "input_tokens": 5036,
+            "cached_tokens": 69019,
+            "output_tokens": 1605,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 26394,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4194,
+            "cached_tokens": 29938,
+            "output_tokens": 753,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 21562,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6032,
+            "cached_tokens": 17426,
+            "output_tokens": 198,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 20637,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 4187,
+            "cached_tokens": 22667,
+            "output_tokens": 412,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 151437,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 18218,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 4,
+            "input_tokens": 3954,
+            "cached_tokens": 22226,
+            "output_tokens": 358,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 55364,
+            "exit": 0,
+            "turns": 12,
+            "tool_calls": 11,
+            "input_tokens": 5559,
+            "cached_tokens": 89244,
+            "output_tokens": 2083,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 23615,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4143,
+            "cached_tokens": 29612,
+            "output_tokens": 582,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 32136,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 6177,
+            "cached_tokens": 24333,
+            "output_tokens": 829,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 22104,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 5795,
+            "cached_tokens": 25851,
+            "output_tokens": 358,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  },
+  "t5-spec-2": {
+    "attempt": "t5-spec-2/20261220T094749Z-xzee5S",
+    "overrides": {
+      "args": {
+        "--prefill": "2048"
+      },
+      "config": {
+        "qwen4_mtp_spec": 2
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 2 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 54,
+    "ram_used_gib": 15,
+    "ram_available_gib": 15,
+    "gpu_used_mib": [
+      7397,
+      7299
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      96.9,
+      98.9,
+      99.2
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 90,
+        "proposed": 128
+      },
+      {
+        "accepted": 84,
+        "proposed": 134
+      },
+      {
+        "accepted": 92,
+        "proposed": 129
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 144959,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 39624,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 8998,
+            "cached_tokens": 34301,
+            "output_tokens": 664,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 26669,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 3940,
+            "cached_tokens": 23151,
+            "output_tokens": 868,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 38483,
+            "exit": 0,
+            "turns": 6,
+            "tool_calls": 9,
+            "input_tokens": 6754,
+            "cached_tokens": 47013,
+            "output_tokens": 863,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 22249,
+            "exit": 0,
+            "turns": 2,
+            "tool_calls": 1,
+            "input_tokens": 5982,
+            "cached_tokens": 8829,
+            "output_tokens": 216,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 17934,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 4076,
+            "cached_tokens": 15591,
+            "output_tokens": 286,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 141542,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 31586,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 6465,
+            "cached_tokens": 36840,
+            "output_tokens": 678,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 33396,
+            "exit": 0,
+            "turns": 6,
+            "tool_calls": 5,
+            "input_tokens": 4095,
+            "cached_tokens": 38108,
+            "output_tokens": 1179,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 22683,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4018,
+            "cached_tokens": 29196,
+            "output_tokens": 513,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 23972,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6025,
+            "cached_tokens": 17424,
+            "output_tokens": 333,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 29905,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 5949,
+            "cached_tokens": 26358,
+            "output_tokens": 660,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  },
+  "t5-spec-4": {
+    "attempt": "t5-spec-4/20261220T095634Z-PwBwpX",
+    "overrides": {
+      "args": {
+        "--prefill": "2048"
+      },
+      "config": {
+        "qwen4_mtp_spec": 4
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 4 --spec-min-p 0.5",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 53,
+    "ram_used_gib": 14,
+    "ram_available_gib": 16,
+    "gpu_used_mib": [
+      7407,
+      7309
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.2,
+      99.2,
+      99.5
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 102,
+        "proposed": 250
+      },
+      {
+        "accepted": 110,
+        "proposed": 245
+      },
+      {
+        "accepted": 99,
+        "proposed": 272
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 149513,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 38746,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 8998,
+            "cached_tokens": 34295,
+            "output_tokens": 686,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 41478,
+            "exit": 0,
+            "turns": 9,
+            "tool_calls": 8,
+            "input_tokens": 6611,
+            "cached_tokens": 75785,
+            "output_tokens": 1275,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 22953,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4154,
+            "cached_tokens": 29532,
+            "output_tokens": 512,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 23263,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6025,
+            "cached_tokens": 17431,
+            "output_tokens": 275,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 23073,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 4146,
+            "cached_tokens": 22708,
+            "output_tokens": 613,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 227005,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 30402,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 6586,
+            "cached_tokens": 37092,
+            "output_tokens": 673,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 102090,
+            "exit": 0,
+            "turns": 28,
+            "tool_calls": 28,
+            "input_tokens": 9015,
+            "cached_tokens": 323375,
+            "output_tokens": 4058,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 22488,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4152,
+            "cached_tokens": 29432,
+            "output_tokens": 475,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 23858,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6016,
+            "cached_tokens": 17445,
+            "output_tokens": 372,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 48167,
+            "exit": 0,
+            "turns": 6,
+            "tool_calls": 5,
+            "input_tokens": 9053,
+            "cached_tokens": 49527,
+            "output_tokens": 1314,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  },
+  "t5-spec-min-p-0.3": {
+    "attempt": "t5-spec-min-p-0.3/20261220T100651Z-2f1c7F",
+    "overrides": {
+      "args": {
+        "--prefill": "2048",
+        "--mtp": "/var/lib/strata/models/mtp-rt-blk40",
+        "--spec": "3",
+        "--spec-min-p": "0.3"
+      },
+      "config": {
+        "qwen4_mtp": null
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.3 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 54,
+    "ram_used_gib": 15,
+    "ram_available_gib": 15,
+    "gpu_used_mib": [
+      7401,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.4,
+      99.1,
+      99.4
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 113,
+        "proposed": 250
+      },
+      {
+        "accepted": 119,
+        "proposed": 242
+      },
+      {
+        "accepted": 111,
+        "proposed": 254
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 151557,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 41807,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 9131,
+            "cached_tokens": 34753,
+            "output_tokens": 843,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 38625,
+            "exit": 0,
+            "turns": 8,
+            "tool_calls": 7,
+            "input_tokens": 4313,
+            "cached_tokens": 54264,
+            "output_tokens": 1523,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 24339,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4222,
+            "cached_tokens": 29941,
+            "output_tokens": 587,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 23885,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 6029,
+            "cached_tokens": 17437,
+            "output_tokens": 313,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 22901,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 4199,
+            "cached_tokens": 22561,
+            "output_tokens": 570,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 123517,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 30695,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 6477,
+            "cached_tokens": 36890,
+            "output_tokens": 678,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 27094,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 3971,
+            "cached_tokens": 23270,
+            "output_tokens": 1041,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 24297,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 4129,
+            "cached_tokens": 29567,
+            "output_tokens": 625,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 21008,
+            "exit": 0,
+            "turns": 2,
+            "tool_calls": 1,
+            "input_tokens": 5986,
+            "cached_tokens": 8822,
+            "output_tokens": 192,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 20423,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 4186,
+            "cached_tokens": 22534,
+            "output_tokens": 407,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  },
+  "t5-spec-min-p-0.7": {
+    "attempt": "t5-spec-min-p-0.7/20261220T101526Z-h4PQ19",
+    "overrides": {
+      "args": {
+        "--prefill": "2048",
+        "--mtp": "/var/lib/strata/models/mtp-rt-blk40",
+        "--spec": "3",
+        "--spec-min-p": "0.7"
+      },
+      "config": {
+        "qwen4_mtp": null
+      }
+    },
+    "engine_command": "/var/lib/strata/src/build-eval/strata --serve --pack /var/lib/strata/models/pack-GSQ-RCO-IQ3_XXS --native /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --native-dense-gguf /var/lib/strata/models/trunk40-GSQ-RCO-IQ3_XXS.gguf --ple-gguf /var/lib/llama-cpp/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /var/lib/strata/models/expert-profile-40x256.bin --expert-cache auto --prefill 2048 --vram-reserve-mib 512 --max-context 131072 --kv-resident 32768 --kv int8 --ple-io direct --resident-budget-gib 12 --conversation-cache-mib 6144 --mtp /var/lib/strata/models/mtp-rt-blk40 --spec 3 --spec-min-p 0.7 --layer-split auto --batch 2 --conversation-cache-min-tokens 1024",
+    "extra_engine_starts": [],
+    "auto_boundary_log": "K=20 - predicted 109.5 ms per decode window; the caches hold 8774 of 10240 profiled pairs (~99.4% of the routed mass), best of 38 placements",
+    "layer_split_log": "0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window",
+    "prompt_plan_log": [],
+    "load_s": 54,
+    "ram_used_gib": 15,
+    "ram_available_gib": 15,
+    "gpu_used_mib": [
+      7401,
+      7305
+    ],
+    "swap": [
+      {
+        "phase": "before_stop",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_load",
+        "used_KiB": 0,
+        "pswpout": 0
+      },
+      {
+        "phase": "after_checks",
+        "used_KiB": 0,
+        "pswpout": 0
+      }
+    ],
+    "production_recovery": "healthy",
+    "production_loaded": true,
+    "decode_expert_cache_hit_pct": [
+      97.4,
+      98.8,
+      99.2
+    ],
+    "decode_drafts": [
+      {
+        "accepted": 74,
+        "proposed": 154
+      },
+      {
+        "accepted": 90,
+        "proposed": 143
+      },
+      {
+        "accepted": 97,
+        "proposed": 140
+      }
+    ],
+    "pi": [
+      {
+        "wall_ms": 179134,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 39489,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 6,
+            "input_tokens": 9010,
+            "cached_tokens": 34423,
+            "output_tokens": 708,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 59272,
+            "exit": 0,
+            "turns": 13,
+            "tool_calls": 12,
+            "input_tokens": 7880,
+            "cached_tokens": 118760,
+            "output_tokens": 1696,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 24860,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 4222,
+            "cached_tokens": 29983,
+            "output_tokens": 602,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 30906,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 6456,
+            "cached_tokens": 24837,
+            "output_tokens": 557,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 24607,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 5907,
+            "cached_tokens": 17435,
+            "output_tokens": 410,
+            "check": "PASS"
+          }
+        }
+      },
+      {
+        "wall_ms": 135542,
+        "passing": 5,
+        "tasks": {
+          "t1": {
+            "elapsed_ms": 32084,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 6598,
+            "cached_tokens": 37275,
+            "output_tokens": 739,
+            "check": "PASS"
+          },
+          "t2": {
+            "elapsed_ms": 40145,
+            "exit": 0,
+            "turns": 7,
+            "tool_calls": 6,
+            "input_tokens": 4151,
+            "cached_tokens": 46892,
+            "output_tokens": 1758,
+            "check": "PASS"
+          },
+          "t3": {
+            "elapsed_ms": 18495,
+            "exit": 0,
+            "turns": 5,
+            "tool_calls": 7,
+            "input_tokens": 3941,
+            "cached_tokens": 28691,
+            "output_tokens": 377,
+            "check": "PASS"
+          },
+          "t4": {
+            "elapsed_ms": 27652,
+            "exit": 0,
+            "turns": 4,
+            "tool_calls": 3,
+            "input_tokens": 6187,
+            "cached_tokens": 24279,
+            "output_tokens": 452,
+            "check": "PASS"
+          },
+          "t5": {
+            "elapsed_ms": 17166,
+            "exit": 0,
+            "turns": 3,
+            "tool_calls": 2,
+            "input_tokens": 4080,
+            "cached_tokens": 15597,
+            "output_tokens": 282,
+            "check": "PASS"
+          }
+        }
+      }
+    ]
+  }
+}

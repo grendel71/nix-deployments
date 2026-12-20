@@ -25,6 +25,11 @@ if (( $# )); then
     shift
 fi
 bench_args=("$@")
+hold=${TUNE_HOLD:-0}
+if [[ $hold != 0 && $hold != 1 ]]; then
+    echo "TUNE_HOLD must be 0 or 1." >&2
+    exit 2
+fi
 
 root=/var/lib/strata/tune
 run_dir=$root/$name
@@ -222,6 +227,19 @@ run_client "$bin/qwen_bench.py" "${bench_args[@]}" --url "$url" --model "$model"
     --out "$out/bench.raw.json" || bench_status=$?
 run_client "$bin/quality_gate.py" --url "$url" --model "$model" \
     --out "$out/quality.json" || gate_status=$?
+
+if [[ $hold == 1 && $bench_status == 0 ]] && verify_variant_listener > /dev/null; then
+    touch "$out/hold-ready"
+    echo "Variant ready for external checks. Release it with: touch $out/hold-release" >&2
+    while [[ ! -e $out/hold-release ]]; do
+        if ! systemctl is-active --quiet strata-tune-guard.service ||
+           ! systemctl is-active --quiet strata-tune.service; then
+            echo "The guard or variant exited during the hold. See $out/recovery.log." >&2
+            exit 1
+        fi
+        sleep 1
+    done
+fi
 listener_ok=1
 verify_variant_listener > /dev/null || listener_ok=0
 snapshot_swap after_checks
