@@ -1,0 +1,26 @@
+{
+  "label": "dense-f32",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:41:55.091716+00:00",
+  "decode_tps": [
+    50.40740214448855,
+    54.20526786656782,
+    54.521771314105656
+  ],
+  "decode_tps_median": 54.20526786656782,
+  "prompt_tokens": 9313,
+  "prompt_tps": 491.4,
+  "prompt_ttft_s": 19.003171424992615,
+  "parallel2_tps_total": 70.71818224823157,
+  "prefix_reuse_ttft_s": 0.09747798199532554,
+  "prefix_cold_ttft_s": 12.117388860002393,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

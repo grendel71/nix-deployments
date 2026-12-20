@@ -111,3 +111,27 @@ With the same IQ4 table, locking the table in RAM improved the warm prompt rate 
 The reduced-budget setting held the same 5.91 GiB pinned expert complement and uses a 4 GiB conversation-cache ceiling. Both warm RAM runs had 4 GiB available after load, and their parked snapshots reached about 1.2 GB during the checks. [Per-attempt diagnostics](results/ple-run-details.json)
 
 The reduced-budget RAM setting led the cold prompt comparison and was rerun with the default synthetic prompt. On a warm start it delivered 558.4 prompt tok/s and 10.306 s fresh-prefix TTFT versus 556.8 tok/s and 10.279 s in Task 2's warm baseline. The 0.29% throughput gain is within Task 2's 0.557% warm spread. The run passed quality with zero swap activity. [Synthetic rerun](results/ple-iq4-ram-reduced-synthetic.json) · [Quality gate](results/ple-iq4-ram-reduced-synthetic-quality.json)
+
+## Prompt compute path
+
+Each variant started from the production 4,096-token prefill configuration and used Task 3's realistic corpus. The warm comparison uses Task 3's two-run warm median of 491.55 prompt, 54.250 decode and 70.834 parallel-2 tok/s, with 12.140 s fresh-prefix TTFT. A candidate needed at least 5% more prompt throughput, a gain larger than the warm spread, at most 5% regression on the other benchmark metrics, a passing quality gate, and zero increase in swap-outs.
+
+The pinned engine accepts a numeric `--prefill-pipe` setting with two or more stages. The parser maps `auto` to zero, which disables planning. The sweep used a ratio of 2,048 to exercise the planner with the production chunk capacity. The build lacks llama.cpp's MMQ prompt kernels, and the pack's down-projection formats are outside the engine's INT8 expert kernel coverage. `STRATA_PREFILL_CPU_SHARE_BATCH=1` enables the CPU prompt-expert share on this two-card CUDA split when no slot is decoding and the host memory check passes.
+
+| Warm variant | Prompt tok/s (change) | Decode tok/s (change) | Parallel-2 tok/s | Fresh prefix TTFT (s) | Reused prefix TTFT (s) | Load (s) | Used / available RAM (GiB) | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Dense F32](results/dense-f32.json) | 491.4 (−0.03%) | 54.205 (−0.08%) | 70.718 | 12.117 | 0.097 | 57 | 16 / 14 | [Pass](results/dense-f32-quality.json) |
+| [2,048-token chunks](results/prefill-2048.json) | 529.0 (+7.62%) | 54.036 (−0.39%) | 70.583 | 10.695 | 0.098 | 54 | 15 / 15 | [Pass](results/prefill-2048-quality.json) |
+| [8,192-token chunks](results/prefill-8192.json) | 399.6 (−18.71%) | 54.395 (+0.27%) | 70.257 | 11.864 | 0.099 | 64 | 18 / 13 | [Pass](results/prefill-8192-quality.json) |
+| [Pipeline ratio 2,048](results/prefill-pipe.json) | 519.6 (+5.71%) | 54.322 (+0.13%) | 70.825 | 10.548 | 0.098 | 57 | 17 / 14 | [Pass](results/prefill-pipe-quality.json) |
+| [CPU prompt-expert share](results/prefill-moe-cpu-share.json) | 493.0 (+0.29%) | 54.337 (+0.16%) | 70.732 | 12.046 | 0.098 | 57 | 16 / 14 | [Pass](results/prefill-moe-cpu-share-quality.json) |
+
+`STRATA_DENSE_F32=1` was present in the engine environment. The eight QA answers all matched the baseline under the gate's whitespace trimming. The build links cuBLAS 12.9.1.4, while Strata's bitwise measurements used cuBLAS 12.4.5.8. The engine emitted no FP32 SGEMM activation line. The source's eligible projection shapes use a dimension of 2,560, which is the Flash-Next hidden width. The deployed Qwen4 geometry uses width 2,048.
+
+The pipeline planner split the long prompt into 3,328-token chunks and the fresh prefix into 2,560-token chunks. It gave the shortest warm fresh-prefix TTFT. Fixed 2,048-token chunks led long prompt throughput and used 970 fewer prefill loan slots than the baseline. The engine armed the CPU share for eligible chunks through 3,072 tokens.
+
+### Verification and adoption
+
+**Adopt `--prefill 2048` for subsequent tuning.** The warm winner met the adoption criteria on both realistic starts. From a cold start it reached 528.0 prompt tok/s (+8.06%), 54.263 decode tok/s (+0.04%) and 70.601 parallel-2 tok/s (−0.46%) against Task 3's cold realistic baseline. Fresh-prefix TTFT fell from 12.188 s to 10.683 s (−12.35%). The kernel recorded the page-cache drop before model load. Both runs passed the quality gate and recorded zero swap use and swap-outs. [Cold benchmark](results/prefill-2048-cold.json) · [Cold quality gate](results/prefill-2048-cold-quality.json)
+
+On a warm start with the default synthetic prompt, the winner reached 625.4 prompt tok/s (+12.32%) and 8.369 s fresh-prefix TTFT (−18.59%) against Task 2's warm medians. Decode was 54.171 tok/s (+0.06%) and parallel-2 was 70.306 tok/s (−0.37%). This run also passed the quality gate with zero swap activity. [Synthetic benchmark](results/prefill-2048-synthetic.json) · [Synthetic quality gate](results/prefill-2048-synthetic-quality.json)

@@ -1,0 +1,25 @@
+{
+  "label": "prefill-2048-synthetic",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T09:05:55.835273+00:00",
+  "decode_tps": [
+    50.36224732322794,
+    54.17067515633894,
+    54.46062473062082
+  ],
+  "decode_tps_median": 54.17067515633894,
+  "prompt_tokens": 8248,
+  "prompt_tps": 625.4,
+  "prompt_ttft_s": 13.227404839999508,
+  "parallel2_tps_total": 70.3055996142364,
+  "prefix_reuse_ttft_s": 0.09546661499189213,
+  "prefix_cold_ttft_s": 8.368788424995728,
+  "errors": [],
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

@@ -1,0 +1,26 @@
+{
+  "label": "prefill-2048-cold",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T09:02:19.356236+00:00",
+  "decode_tps": [
+    50.38799972234338,
+    54.26270600568998,
+    54.444156945983714
+  ],
+  "decode_tps_median": 54.26270600568998,
+  "prompt_tokens": 9311,
+  "prompt_tps": 528.0,
+  "prompt_ttft_s": 17.687843780004187,
+  "parallel2_tps_total": 70.6013966695137,
+  "prefix_reuse_ttft_s": 0.09854100897791795,
+  "prefix_cold_ttft_s": 10.683288840024034,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}

@@ -1,0 +1,26 @@
+{
+  "label": "prefill-moe-cpu-share",
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b",
+  "started": "2026-12-20T08:58:05.881552+00:00",
+  "decode_tps": [
+    50.26152325137384,
+    54.33660732623069,
+    54.53010321370549
+  ],
+  "decode_tps_median": 54.33660732623069,
+  "prompt_tokens": 9311,
+  "prompt_tps": 493.0,
+  "prompt_ttft_s": 18.940275170985842,
+  "parallel2_tps_total": 70.73193671841743,
+  "prefix_reuse_ttft_s": 0.09819893899839371,
+  "prefix_cold_ttft_s": 12.045747833006317,
+  "errors": [],
+  "prompt_source": "/var/lib/strata/tune/corpus",
+  "swap": {
+    "pswpout_before": 0,
+    "pswpout_after": 0,
+    "grew": false
+  },
+  "valid": true
+}
