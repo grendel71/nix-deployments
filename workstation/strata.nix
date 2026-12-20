@@ -36,7 +36,10 @@ let
             "--expert-cache" "auto"
             "--prefill" "4096"
             "--vram-reserve-mib" "512"
-            "--max-context" "65536"
+            # 128K per slot; the newest 32K positions of each conversation stay in
+            # VRAM, the rest of the int8 K/V (~10 KB/token) in pinned RAM.
+            "--max-context" "131072"
+            "--kv-resident" "32768"
             "--kv" "int8"
             "--ple-io" "direct"
             "--resident-budget-gib" "12"
