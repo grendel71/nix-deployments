@@ -11,6 +11,7 @@
     ./nvidia.nix
     ./llama.nix
     ./nix-cache.nix
+    ./proxmox.nix
   ];
 
   # Matches the installed node (UEFI, systemd-boot on its existing ESP).
@@ -21,8 +22,8 @@
 
   networking.hostName = "workstation";
 
-  # The node gets 192.168.1.156 via DHCP on enp34s0 (NetworkManager,
-  # enabled in common/generic.nix); no static config so it stays reachable.
+  # The node is 192.168.1.156, static on bridge vmbr0 (enp34s0), set up in
+  # proxmox.nix. NetworkManager from common/generic.nix is off on this host.
 
   sops.age.keyFile = "/etc/nixos/age.agekey";
 

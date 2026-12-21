@@ -27,4 +27,14 @@ check "proxmox cache substituter" nix.settings.substituters \
 check "proxmox cache key" nix.settings.trusted-public-keys \
   'index("proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=") != null'
 
+check "proxmox ve enabled" services.proxmox-ve.enable '. == true'
+check "proxmox ip" services.proxmox-ve.ipAddress '. == "192.168.1.156"'
+check "vmbr0 visible in proxmox" services.proxmox-ve.bridges '. == ["vmbr0"]'
+check "networkmanager off" networking.networkmanager.enable '. == false'
+check "vmbr0 enslaves enp34s0" networking.bridges.vmbr0.interfaces '. == ["enp34s0"]'
+check "vmbr0 static address" networking.interfaces.vmbr0.ipv4.addresses \
+  '. == [{"address":"192.168.1.156","prefixLength":24}]'
+check "default gateway" networking.defaultGateway.address '. == "192.168.1.1"'
+check "strata still on 8080" networking.firewall.allowedTCPPorts 'index(8080) != null and index(8006) != null'
+
 exit "$fail"

@@ -6,12 +6,16 @@
   inputs.comin.inputs.nixpkgs.follows = "nixpkgs";
   inputs.sops-nix.url = "github:Mic92/sops-nix";
   inputs.sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+  # Proxmox VE on NixOS. Do NOT add `inputs.nixpkgs.follows`: upstream only
+  # supports its own pinned nixpkgs-stable, and the binary cache matches it.
+  inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
   outputs =
     {
       nixpkgs,
       disko,
       comin,
       sops-nix,
+      proxmox-nixos,
       ...
     }:
     let
@@ -131,6 +135,8 @@
         system = "x86_64-linux";
         modules = [
           sops-nix.nixosModules.sops
+          proxmox-nixos.nixosModules.proxmox-ve
+          { nixpkgs.overlays = [ proxmox-nixos.overlays.x86_64-linux ]; }
           ./workstation/configuration.nix
           ./workstation/hardware-configuration.nix
           ./common/generic.nix
