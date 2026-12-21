@@ -24,8 +24,8 @@ adds no boot entry; a reboot falls back to the last `main` generation. The
 testing branch must sit on top of `origin/main`. Rebase it first. If the branch
 also carries undeployed commits (such as `saguaro-eval`), they deploy too.
 
-    git rebase origin/main workstation-proxmox
-    git push origin workstation-proxmox:testing-workstation
+    git rebase origin/main workstation-proxmox-ve
+    git push origin workstation-proxmox-ve:testing-workstation
 
 Check:
 
@@ -52,7 +52,7 @@ NFS) or with:
 
 ## 5. Make it permanent
 
-Rebase `workstation-proxmox` onto `main`, merge, and push `main`. Delete
+Rebase `workstation-proxmox-ve` onto `main`, merge, and push `main`. Delete
 `testing-workstation` from origin.
 
 ## Rollback
