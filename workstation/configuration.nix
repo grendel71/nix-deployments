@@ -10,6 +10,7 @@
     ./base.nix
     ./nvidia.nix
     ./llama.nix
+    ./nix-cache.nix
   ];
 
   # Matches the installed node (UEFI, systemd-boot on its existing ESP).
