@@ -10,6 +10,7 @@ keys:
   - &htpc        age1vc9m0dd4p5275sqmpyktnm7hsar047ygmm68v7uzs8edu93qs4aqyg4v0c
   - &controlnode2 age1kjwev9g303d0ndulptsgak9q0flp9vk837r9s5v2rtwkfstsls5s7zmhfy
   - &controlnode3 age1c5vavpma0t5w5nw4dvj0tgyexnu4t72kht0xw3r9p6z8nheqds9qqtzsrx
+  - &pikvm       age158rlh7ja0r4z9r6tttff7q9tsr7ew0fst07lx5ky5h04fxzhnusq6k832l
 creation_rules:
   - path_regex: secrets/secrets\.yaml$
     key_groups:
@@ -22,4 +23,9 @@ creation_rules:
           - *htpc
           - *controlnode2
           - *controlnode3
-
+  - path_regex: secrets/pikvm\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *primaryKey
+          - *pikvm

@@ -9,6 +9,8 @@
   # Proxmox VE on NixOS. Do NOT add `inputs.nixpkgs.follows`: upstream only
   # supports its own pinned nixpkgs-stable, and the binary cache matches it.
   inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
+  # Pinned to the revision pikvm was originally configured with.
+  inputs.nixos-hardware.url = "github:NixOS/nixos-hardware/7f1836531b126cfcf584e7d7d71bf8758bb58969";
   outputs =
     {
       nixpkgs,
@@ -16,6 +18,7 @@
       comin,
       sops-nix,
       proxmox-nixos,
+      nixos-hardware,
       ...
     }:
     let
@@ -148,6 +151,34 @@
               services.comin = {
                 enable = true;
                 hostname = "workstation";
+                remotes = [
+                  {
+                    name = "origin";
+                    url = "https://github.com/grendel71/nix-deployments.git";
+                    branches.main.name = "main";
+                  }
+                ];
+              };
+            }
+          )
+        ];
+      };
+      nixosConfigurations.pikvm = nixpkgs.lib.nixosSystem {
+        system = "aarch64-linux";
+        modules = [
+          sops-nix.nixosModules.sops
+          nixos-hardware.nixosModules.raspberry-pi-4
+          ./pikvm/configuration.nix
+          ./pikvm/hardware-configuration.nix
+          ./common/generic.nix
+          ./common/pkgs.nix
+          comin.nixosModules.comin
+          (
+            { ... }:
+            {
+              services.comin = {
+                enable = true;
+                hostname = "pikvm";
                 remotes = [
                   {
                     name = "origin";
