@@ -50,6 +50,22 @@ NFS) or with:
       --content backup --content-dirs backup=proxmox-backups-156 \
       --options vers=4.1 --prune-backups keep-last=3'
 
+### Restoring Talos VMs from `pve` (192.168.1.171)
+
+`nas-pve` (`192.168.1.231:/mnt/tren/pve`) is added on the workstation as runtime
+state (not in Nix):
+
+    pvesm add nfs nas-pve --server 192.168.1.231 --export /mnt/tren/pve \
+      --path /mnt/pve/nas-pve --content backup,images --options vers=4.1
+
+Restore to `local` (directory storage; there is no LVM-thin here):
+
+    qmrestore /mnt/pve/nas-pve/pve/<archive>.vma.zst <id> --storage local
+
+Keep the TPM disk (`tpmstate0`): Talos may bind disk encryption to it. VMs with a
+TPM need `swtpm` on PATH, which `proxmox.nix` provides. Keep the original VM off
+while the copy runs (same MAC and IP).
+
 ## 5. Make it permanent
 
 Rebase `workstation-proxmox-ve` onto `main`, merge, and push `main`. Delete
