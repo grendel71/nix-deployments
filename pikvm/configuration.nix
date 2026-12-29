@@ -9,6 +9,7 @@ in
 {
   imports = [
     ../common/sops.nix
+    ./kvm.nix
   ];
 
   system.stateVersion = "23.11";

@@ -1,0 +1,55 @@
+/dts-v1/;
+/plugin/;
+
+/ { compatible = "raspberrypi,4-model-b"; };
+
+// Mainline bcm2711-rpi-4-b, loaded by extlinux. The camera connector
+// uses CSI1 and the VideoCore side of the existing I2C0 mux.
+&usb {
+    status = "okay";
+    dr_mode = "peripheral";
+};
+
+&{/} {
+    bridge_clk: tc358743-clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <27000000>;
+    };
+};
+
+&i2c0 { status = "okay"; };
+&i2c0mux { status = "okay"; };
+
+&i2c0_1 {
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    bridge@f {
+        compatible = "toshiba,tc358743";
+        reg = <0x0f>;
+        clocks = <&bridge_clk>;
+        clock-names = "refclk";
+
+        port {
+            hdmi_out: endpoint {
+                remote-endpoint = <&csi_in>;
+                clock-lanes = <0>;
+                data-lanes = <1 2>;
+                clock-noncontinuous;
+                link-frequencies = /bits/ 64 <486000000>;
+            };
+        };
+    };
+};
+
+&csi1 {
+    status = "okay";
+    port {
+        csi_in: endpoint {
+            remote-endpoint = <&hdmi_out>;
+            data-lanes = <1 2>;
+        };
+    };
+};
