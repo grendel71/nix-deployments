@@ -16,6 +16,35 @@ in
 
   networking.hostName = "pikvm";
 
+  # Keep Wi-Fi credentials in NetworkManager's existing system connection.
+  # Only this profile uses the rack LAN. Other WLANs must keep their own IPv4
+  # settings. Update the UUID if the connection is recreated after a reflash.
+  systemd.services.pikvm-wlan-ipv4 = {
+    description = "Set the PiKVM management address on the rack Wi-Fi profile";
+    wantedBy = [ "multi-user.target" ];
+    requires = [ "NetworkManager.service" ];
+    after = [
+      "NetworkManager.service"
+      "NetworkManager-wait-online.service"
+    ];
+    path = [ config.networking.networkmanager.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      profile=f358a503-29ae-4154-bca6-ee67808fb8bd
+      nmcli connection modify uuid "$profile" \
+        ipv4.method manual ipv4.addresses 10.0.0.147/24 \
+        ipv4.gateway 10.0.0.1 ipv4.dns "75.75.75.75,75.75.76.76"
+
+      # Reapply in place without dropping the Wi-Fi association during switch.
+      if [ "$(nmcli -g GENERAL.CON-UUID device show wlan0)" = "$profile" ]; then
+        nmcli device reapply wlan0
+      fi
+    '';
+  };
+
   environment.systemPackages = with pkgs; [
     firefox
     vim
