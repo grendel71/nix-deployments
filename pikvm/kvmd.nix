@@ -310,6 +310,8 @@ in
     appendHttpConfig = "include ${nginxConfig}/kvmd.ctx-http.conf;";
     virtualHosts.pikvm = {
       default = true;
+      # wlan0 has a public IPv6 address. Stay behind the router's NAT.
+      listenAddresses = [ "0.0.0.0" ];
       forceSSL = true;
       http2 = false; # The UI uses websockets
       sslCertificate = "${tlsDir}/server.crt";

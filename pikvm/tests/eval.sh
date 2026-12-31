@@ -20,6 +20,7 @@ check "standalone gadget is off" 'systemd.services.pikvm-hid.enable' '. == false
 check "kvmd-otg owns the gadget" 'systemd.services.kvmd-otg.enable' '. == true'
 check "web only on Wi-Fi" 'networking.firewall.interfaces.wlan0.allowedTCPPorts' '. == [80, 443]'
 check "web not open everywhere" 'networking.firewall.allowedTCPPorts' 'index(80) == null and index(443) == null'
+check "web is IPv4 only (Wi-Fi has a public IPv6 address)" 'services.nginx.virtualHosts.pikvm.listenAddresses' '. == ["0.0.0.0"]'
 check "ssh stays open" 'networking.firewall.allowedTCPPorts' 'index(22) != null'
 check "EDID is still loaded" 'services.udev.extraRules' 'contains("--set-edid")'
 check "plaintext password is not deployed" 'sops.secrets' 'has("kvmd-admin-password") | not'
