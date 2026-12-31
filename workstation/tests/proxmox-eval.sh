@@ -35,6 +35,7 @@ check "vmbr0 enslaves enp34s0" networking.bridges.vmbr0.interfaces '. == ["enp34
 check "vmbr0 static address" networking.interfaces.vmbr0.ipv4.addresses \
   '. == [{"address":"192.168.1.156","prefixLength":24}]'
 check "default gateway" networking.defaultGateway.address '. == "192.168.1.1"'
-check "strata still on 8080" networking.firewall.allowedTCPPorts 'index(8080) != null and index(8006) != null'
+check "inference engine off" workstation.llama.engine '. == "none"'
+check "8006 open, 8080 closed" networking.firewall.allowedTCPPorts 'index(8080) == null and index(8006) != null'
 
 exit "$fail"

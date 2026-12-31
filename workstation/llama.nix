@@ -70,12 +70,13 @@ in
     imports = [ ./strata.nix ];
 
     options.workstation.llama.engine = lib.mkOption {
-        type = lib.types.enum [ "strata" "llama-cpp" ];
+        type = lib.types.enum [ "strata" "llama-cpp" "none" ];
         default = "strata";
         description = ''
             Which server holds the GPUs and answers on port 8080 (model id qwen4-35b).
             Only one fits in 2x 8 GB. strata: faster writing and parallel requests;
             llama-cpp: faster prompt reading, packaged in nixpkgs. See strata.nix.
+            none: neither runs; the modules stay imported and the GPUs are left free.
         '';
     };
 

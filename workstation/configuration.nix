@@ -20,6 +20,10 @@
 
   system.stateVersion = "26.05";
 
+  # Strata and llama.cpp stay configured but off: the GPUs are being freed for
+  # passthrough to a Talos worker VM. Set back to "strata" to serve again.
+  workstation.llama.engine = "none";
+
   networking.hostName = "workstation";
 
   # The node is 192.168.1.156, static on bridge vmbr0 (enp34s0), set up in
