@@ -3,24 +3,8 @@
 # Evaluation only: nothing is built or deployed.
 # Usage (from the repo root): workstation/tests/proxmox-eval.sh
 set -euo pipefail
-cfg='.#nixosConfigurations.workstation.config'
-fail=0
-
-# check <description> <option path under config> <jq filter that must output true>
-check() {
-  local desc="$1" attr="$2" filter="$3" json
-  if ! json=$(nix eval --accept-flake-config --json "$cfg.$attr" 2>/dev/null); then
-    echo "FAIL $desc: $attr does not evaluate"
-    fail=1
-    return
-  fi
-  if [ "$(jq -c "$filter" <<<"$json")" = "true" ]; then
-    echo "PASS $desc"
-  else
-    echo "FAIL $desc: $attr = $json"
-    fail=1
-  fi
-}
+# shellcheck source=workstation/tests/lib.sh
+source "$(dirname "$0")/lib.sh"
 
 check "proxmox cache substituter" nix.settings.substituters \
   'index("https://cache.saumon.network/proxmox-nixos") != null'
