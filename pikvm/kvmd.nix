@@ -312,7 +312,13 @@ in
 
   services.nginx = {
     enable = true;
-    appendHttpConfig = "include ${nginxConfig}/kvmd.ctx-http.conf;";
+    appendHttpConfig = ''
+      include ${nginxConfig}/kvmd.ctx-http.conf;
+      map $http_user_agent $pikvm_phone {
+        default 0;
+        "~iPhone|iPod|Android.*Mobile" 1;
+      }
+    '';
     virtualHosts.pikvm = {
       default = true;
       # wlan0 has a public IPv6 address. Stay behind the router's NAT.
@@ -328,6 +334,17 @@ in
       # Phone console. Only static files, with its own login form. Everything
       # it does goes through the API, which checks the login.
       locations."= /m".return = "302 /m/";
+      # Phones start there. /kvm/ stays reachable for "Open the full console".
+      locations."= /" = {
+        root = "${share}/web";
+        extraConfig = ''
+          if ($pikvm_phone) {
+            return 302 /m/;
+          }
+          include ${nginxConfig}/loc-login.conf;
+          include ${nginxConfig}/loc-nocache.conf;
+        '';
+      };
       locations."/m/" = {
         alias = "${touch}/";
         extraConfig = ''
