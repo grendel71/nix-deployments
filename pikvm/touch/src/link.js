@@ -64,7 +64,7 @@ export class Link {
   }
 
   #close() {
-    clearInterval(this.#ping); clearTimeout(this.#streamTimer); cancelAnimationFrame(this.#raf);
+    clearInterval(this.#ping); clearTimeout(this.#streamTimer); clearTimeout(this.#settle); clearTimeout(this.#stale); this.#stale = 0; cancelAnimationFrame(this.#raf);
     const ws = this.#ws; this.#ws = null;
     if (ws?.close) ws.close();
     // kvmd releases everything we held when the socket closes

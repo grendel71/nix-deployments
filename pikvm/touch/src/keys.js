@@ -12,3 +12,13 @@ for (const c of "abcdefghijklmnopqrstuvwxyz") { MAP.set(c, ["Key" + c.toUpperCas
 
 // Returns [code, needs shift] on a US layout, or null
 export const charToKey = c => MAP.get(SMART[c] ?? c) ?? null;
+
+// What to do on the host after the text field changed from prev to next.
+// Characters without a key never reached the host, so they aren't deleted there.
+export function edits(prev, next) {
+  const [p, n] = [[...prev], [...next]];
+  let i = 0;
+  while (i < p.length && i < n.length && p[i] === n[i]) i++;
+  const added = n.slice(i), ok = added.filter(charToKey);
+  return {back: p.slice(i).filter(charToKey).length, add: ok.join(""), bad: added.length - ok.length};
+}

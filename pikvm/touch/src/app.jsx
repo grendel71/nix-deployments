@@ -1,7 +1,7 @@
 import {useEffect, useReducer, useRef, useState, useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
 import {Link} from "./link.js";
-import {charToKey} from "./keys.js";
+import {charToKey, edits} from "./keys.js";
 
 const link = new Link();
 const MODS = [["ControlLeft", "Ctrl"], ["AltLeft", "Alt"], ["ShiftLeft", "Shift"], ["MetaLeft", "Win"]];
@@ -110,14 +110,14 @@ function MouseButton({name, label}) {
     onKeyDown={e => { if (e.key === "Enter" && !e.repeat) { link.button(name, true); up(); } }}>{label}</button>;
 }
 
-function TypeField({type, press}) {
+function TypeField({type, press, say}) {
   const prev = useRef("");
   const clear = el => { el.value = ""; prev.current = ""; };
   const onInput = e => {
-    const v = e.target.value, p = prev.current; let i = 0;
-    while (i < v.length && i < p.length && v[i] === p[i]) i++;
-    for (let k = p.length; k > i; k--) press("Backspace");
-    type(v.slice(i)); prev.current = v;
+    const v = e.target.value, {back, add, bad} = edits(prev.current, v);
+    for (let i = 0; i < back; i++) press("Backspace");
+    type(add); prev.current = v;
+    if (bad) say("That character can't be typed with a US keyboard layout");
     if (!e.nativeEvent.isComposing && v.length > 60) clear(e.target);
   };
   const onKeyDown = e => {
@@ -129,18 +129,18 @@ function TypeField({type, press}) {
 }
 
 function Keys({say}) {
+  // A held Ctrl must not turn later taps on the trackpad into Ctrl-clicks
+  useEffect(() => () => link.releaseAll(), []);
   const mods = MODS.map(m => m[0]).filter(k => link.held(k));
   const release = () => { mods.forEach(k => link.key(k, false)); if (mods.length) link.changed(); };
   const stroke = (k, shift) => { if (shift) link.key("ShiftLeft", true); link.key(k, true); link.key(k, false); if (shift) link.key("ShiftLeft", false); };
   const press = k => { stroke(k); release(); };
   const type = s => {
-    let bad = 0;
-    for (const c of s) { const k = charToKey(c); k ? stroke(k[0], k[1] && !mods.includes("ShiftLeft")) : bad++; }
+    for (const c of s) { const [k, shift] = charToKey(c); stroke(k, shift && !mods.includes("ShiftLeft")); }
     if (s) release();
-    if (bad) say("That character can't be typed with a US keyboard layout");
   };
   const combo = ks => { release(); ks.forEach(k => link.key(k, true)); [...ks].reverse().forEach(k => link.key(k, false)); };
-  return <div className="scroll"><TypeField type={type} press={press}/>
+  return <div className="scroll"><TypeField {...{type, press, say}}/>
     <div className="row">{MODS.map(([k, l]) => <button key={k} className="key" aria-pressed={mods.includes(k)} onClick={() => { link.key(k, !link.held(k)); link.changed(); }}>{l}</button>)}</div>
     <div className="keys"><div className="grid4">{KEYS.map(([k, l]) => <button key={k} className="key" onClick={() => press(k)}>{l}</button>)}</div>
       <div className="arrows">{[["Up", "↑"], ["Left", "←"], ["Down", "↓"], ["Right", "→"]].map(([k, l]) => <button key={k} className={`key a${k}`} aria-label={`Arrow ${k.toLowerCase()}`} onClick={() => press(`Arrow${k}`)}>{l}</button>)}</div></div>
@@ -248,7 +248,7 @@ function Console() {
       {tab === "Trackpad" && <><Trackpad {...{move, click}}/><div className="row"><MouseButton name="left" label="Left"/><MouseButton name="right" label="Right"/></div></>}
       {tab === "Keys" && <Keys say={say}/>}{tab === "Paste" && <Paste {...{host, say}}/>}{tab === "Drive" && <Drive {...{host, say}}/>}{tab === "More" && <More say={say}/>}
     </section>
-    <nav aria-label="Tools">{TABS.map(t => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{t}{t === "Keys" && MODS.some(([k]) => link.held(k)) && <em aria-label="keys held"/>}{t === "Drive" && media && <em aria-label="connected"/>}</button>)}</nav>
+    <nav aria-label="Tools">{TABS.map(t => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{t}{t === "Drive" && media && <em aria-label="connected"/>}</button>)}</nav>
   </main>;
 }
 

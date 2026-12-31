@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {encode, merge, ports, streamLost} from "../src/protocol.js";
-import {charToKey} from "../src/keys.js";
+import {charToKey, edits} from "../src/keys.js";
 
 const bytes = (type, ev) => [...encode(type, ev)];
 const text = s => [...Buffer.from(s)];
@@ -63,4 +63,14 @@ test("characters map to US keys, including phone punctuation", () => {
   assert.deepEqual(charToKey("\u2019"), ["Quote", false]);
   assert.deepEqual(charToKey("\u2013"), ["Minus", false]);
   assert.equal(charToKey("é"), null);
+});
+
+test("field edits only count characters the host received", () => {
+  assert.deepEqual(edits("", "ab"), {back: 0, add: "ab", bad: 0});
+  assert.deepEqual(edits("teh", "the "), {back: 2, add: "he ", bad: 0});
+  assert.deepEqual(edits("a", "a\u00e9"), {back: 0, add: "", bad: 1});
+  assert.deepEqual(edits("a\u00e9b", "a\u00e9"), {back: 1, add: "", bad: 0});
+  assert.deepEqual(edits("a\u00e9", "a"), {back: 0, add: "", bad: 0});
+  assert.deepEqual(edits("a", "a\u{1F600}"), {back: 0, add: "", bad: 1});
+  assert.deepEqual(edits("\u{1F600}", "\u{1F601}"), {back: 0, add: "", bad: 1});
 });
