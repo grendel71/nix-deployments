@@ -193,12 +193,18 @@ in
     nginx.extraGroups = [ "kvmd" ];
   };
 
-  # kvmd finds its storage through fstab markers. It gets its own file, so that
-  # no real mount (and no boot) depends on it.
-  environment.etc."kvmd/fstab".text = ''
-    none ${msdDir} none X-kvmd.otgmsd-root=${msdDir},X-kvmd.otgmsd-user=kvmd 0 0
-    none ${pstDir} none X-kvmd.pst-root=${pstDir},X-kvmd.pst-user=kvmd-pst 0 0
-  '';
+  environment.etc = {
+    "kvmd/main.yaml".source = main;
+    "kvmd/override.yaml".source = "${overrides}/override.yaml";
+    "kvmd/override.d".source = "${overrides}/override.d";
+
+    # kvmd finds its storage through fstab markers. It gets its own file, so that
+    # no real mount (and no boot) depends on it.
+    "kvmd/fstab".text = ''
+      none ${msdDir} none X-kvmd.otgmsd-root=${msdDir},X-kvmd.otgmsd-user=kvmd 0 0
+      none ${pstDir} none X-kvmd.pst-root=${pstDir},X-kvmd.pst-user=kvmd-pst 0 0
+    '';
+  };
 
   systemd.tmpfiles.rules = [
     "d /run/kvmd 0775 kvmd kvmd -"
@@ -219,6 +225,7 @@ in
 
   systemd.services = {
     kvmd-otg = {
+      restartTriggers = [ main ];
       description = "PiKVM - USB gadget";
       wantedBy = [ "multi-user.target" ];
       requires = [ "sys-kernel-config.mount" ];
@@ -231,19 +238,20 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${kvmd}/bin/kvmd-otg ${flags} start";
-        ExecStop = "${kvmd}/bin/kvmd-otg ${flags} stop";
+        ExecStart = "${kvmd}/bin/kvmd-otg start";
+        ExecStop = "${kvmd}/bin/kvmd-otg stop";
       };
     };
 
     kvmd-pst = {
+      restartTriggers = [ main ];
       description = "PiKVM - Persistent storage";
       wantedBy = [ "multi-user.target" ];
       before = [ "kvmd.service" ];
       serviceConfig = {
         User = "kvmd-pst";
         Group = "kvmd-pst";
-        ExecStart = "${kvmd}/bin/kvmd-pst ${flags} --run";
+        ExecStart = "${kvmd}/bin/kvmd-pst --run";
         Restart = "always";
         RestartSec = 3;
         TimeoutStopSec = 5;
@@ -251,6 +259,7 @@ in
     };
 
     kvmd = {
+      restartTriggers = [ main ];
       description = "PiKVM - Main daemon";
       wantedBy = [ "multi-user.target" ];
       # Restart together with the gadget: kvmd keeps its device files open.
@@ -262,7 +271,7 @@ in
       serviceConfig = {
         User = "kvmd";
         Group = "kvmd";
-        ExecStart = "${kvmd}/bin/kvmd ${flags} --run";
+        ExecStart = "${kvmd}/bin/kvmd --run";
         Restart = "always";
         RestartSec = 3;
         TimeoutStopSec = 10;

@@ -28,6 +28,10 @@ python314Packages.buildPythonApplication (finalAttrs: {
 
   postPatch = ''
     cp ${./mtviki.py} kvmd/plugins/ugpio/mtviki.py
+    # Some tools parse their arguments twice and validate this default even when
+    # --main-config is given, so the default has to exist.
+    substituteInPlace kvmd/apps/__init__.py \
+      --replace-fail /usr/lib/kvmd/main.yaml /etc/kvmd/main.yaml
     # find_library needs a compiler or ldconfig, which are missing at runtime.
     substituteInPlace kvmd/libc.py \
       --replace-fail 'ctypes.util.find_library("c")' '"libc.so.6"'
