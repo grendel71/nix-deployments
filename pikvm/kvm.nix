@@ -1,6 +1,5 @@
 {
   pkgs,
-  lib,
   config,
   ...
 }:
@@ -21,7 +20,7 @@ let
   hid = pkgs.writeShellScript "pikvm-hid" (builtins.readFile ./hid.sh);
 in
 {
-  services.udev.extraRules = lib.optionalString standalone ''
+  services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="video4linux", KERNEL=="v4l-subdev*", ATTR{name}=="tc358743*", RUN+="${pkgs.v4l-utils}/bin/v4l2-ctl -d $devnode --set-edid=file=${edid},format=hex"
   '';
 
