@@ -75,3 +75,44 @@ Rebase `workstation-proxmox-ve` onto `main`, merge, and push `main`. Delete
 
 Revert the proxmox commits on `main`. comin switches back to NetworkManager
 DHCP. `/var/lib/vz` and `/var/lib/pve-cluster` stay on disk.
+## 6. GPU passthrough (both GTX 1070s)
+
+`workstation/vfio.nix` (`workstation.gpu.mode = "vfio"`) binds both cards to
+vfio-pci at boot. The zen kernel's `pcie_acs_override=downstream,multifunction`
+moves GPU A (25:00.x) out of the chipset IOMMU group it shares with the NIC and
+SATA. The split is not enforced by the hardware. Strata and llama.cpp are off
+(`workstation.llama.engine = "none"`). Check: `workstation/tests/vfio-eval.sh`.
+
+The host has no display after systemd-boot. Use SSH, or PiKVM for the boot
+menu. A kernel or kernel-parameter change needs a reboot: comin's `switch` and
+the `testing-workstation` branch do not change the running kernel. Install it
+as the boot default first (`nixos-rebuild boot --target-host root@192.168.1.156`,
+or on the host: `nix-env -p /nix/var/nix/profiles/system --set <toplevel>` then
+`<toplevel>/bin/switch-to-configuration boot`), then reboot. Rollback: pick the
+previous generation in the systemd-boot menu.
+
+Passing the cards to a VM (VM settings belong to the Talos repo):
+
+    hostpci0: 0000:25:00,pcie=1
+    hostpci1: 0000:26:00,pcie=1,romfile=../../../../../var/lib/vz/rom/gp104-1458-3772.rom
+
+`romfile` is resolved inside the read-only pve-qemu store path, hence the
+`../` path. Check it with `qm showcmd <vmid> | tr ',' '\n' | grep romfile` and
+`ls` the printed path. The dump comes from GPU A (not the boot GPU, so
+unshadowed) and fits both cards (same VBIOS 86.04.50.40.4A). To redump it:
+
+    d=/sys/bus/pci/devices/0000:25:00.0
+    echo on > $d/power/control
+    nix-shell -p pciutils --run 'setpci -s 25:00.0 COMMAND=0x02'
+    echo 1 > $d/rom; cat $d/rom > /var/lib/vz/rom/gp104-1458-3772.rom; echo 0 > $d/rom
+    nix-shell -p pciutils --run 'setpci -s 25:00.0 COMMAND=0x00'
+    echo auto > $d/power/control
+
+Neither card has FLR. After a VM stops, the cards get a bus reset. If a card
+does not come back on the next VM start, reboot the host.
+
+To give the GPUs back to the host: `workstation.gpu.mode = "host"`,
+`workstation.llama.engine = "strata"`, install as boot default and reboot.
+
+`lvm-activate-pve.service` fails at every boot (old thin pool `pve` on `sdb`,
+no thin target); this predates the passthrough change.
