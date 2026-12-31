@@ -1,0 +1,76 @@
+diff --git a/kvmd/apps/kvmd/__init__.py b/kvmd/apps/kvmd/__init__.py
+index 7a077e5..eabbacd 100644
+--- a/kvmd/apps/kvmd/__init__.py
++++ b/kvmd/apps/kvmd/__init__.py
+@@ -82,7 +82,7 @@ def main() -> None:
+         ),
+         im=InfoManager(global_config),
+         log_reader=(LogReader() if config.log_reader.enabled else None),
+-        ugpio=UserGpio(config.gpio),
++        ugpio=UserGpio(config.gpio, hid.clear_events),
+         ocr=Ocr(**config.ocr._unpack()),
+ 
+         switch=Switch(
+diff --git a/kvmd/apps/kvmd/ugpio.py b/kvmd/apps/kvmd/ugpio.py
+index 4ad0acd..81d29b3 100644
+--- a/kvmd/apps/kvmd/ugpio.py
++++ b/kvmd/apps/kvmd/ugpio.py
+@@ -137,6 +137,9 @@ class _GpioOutput:  # pylint: disable=too-many-instance-attributes
+ 
+         self.__region = aiotools.AioExclusiveRegion(GpioChannelIsBusyError, notifier)
+ 
++    def check_write(self) -> None:
++        self.__driver.check_write(self.__pin)
++
+     def is_const(self) -> bool:
+         return (not self.__switch and not self.__pulse_delay)
+ 
+@@ -233,7 +236,8 @@ class _GpioOutput:  # pylint: disable=too-many-instance-attributes
+ 
+ # =====
+ class UserGpio:
+-    def __init__(self, config: Section) -> None:
++    def __init__(self, config: Section, release_hid: Callable[[], None]) -> None:
++        self.__release_hid = release_hid
+         self.__notifier = aiotools.AioNotifier()
+ 
+         self.__drivers = {
+@@ -332,14 +336,23 @@ class UserGpio:
+         gout = self.__outputs.get(ch)
+         if gout is None:
+             raise GpioChannelNotFoundError()
++        await self.__prepare_write(gout)
+         await gout.switch(state, wait)
+ 
+     async def pulse(self, ch: str, delay: float, wait: bool) -> None:
+         gout = self.__outputs.get(ch)
+         if gout is None:
+             raise GpioChannelNotFoundError()
++        await self.__prepare_write(gout)
+         await gout.pulse(delay, wait)
+ 
++    async def __prepare_write(self, gout: _GpioOutput) -> None:
++        gout.check_write()
++        # The channel may move the console to another host,
++        # so nothing should be left pressed on the current one.
++        self.__release_hid()
++        await asyncio.sleep(0.2)
++
+     # =====
+ 
+     def __make_scheme(self) -> dict:
+diff --git a/kvmd/plugins/ugpio/__init__.py b/kvmd/plugins/ugpio/__init__.py
+index 7ce590b..deab77c 100644
+--- a/kvmd/plugins/ugpio/__init__.py
++++ b/kvmd/plugins/ugpio/__init__.py
+@@ -99,6 +99,10 @@ class BaseUserGpioDriver(BasePlugin):
+     async def cleanup(self) -> None:
+         pass
+ 
++    def check_write(self, pin: str) -> None:
++        # Raises GpioError if write() is going to be refused
++        _ = pin
++
+     async def read(self, pin: str) -> bool:
+         raise NotImplementedError
+ 

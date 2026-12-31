@@ -1,0 +1,53 @@
+diff --git a/kvmd/apps/otg/__init__.py b/kvmd/apps/otg/__init__.py
+index e7d319a..3183349 100644
+--- a/kvmd/apps/otg/__init__.py
++++ b/kvmd/apps/otg/__init__.py
+@@ -87,6 +87,14 @@ def _write(path: str, value: (str | bytes | int)) -> None:
+         file.write(value if is_bin else str(value))
+ 
+ 
++def _write_optional(path: str, value: (str | int)) -> None:
++    # Some attributes exist only in the PiKVM kernel
++    if os.path.exists(path):
++        _write(path, value)
++    else:
++        get_logger().info("WRITE --- [SKIPPED] %s", path)
++
++
+ def _write_bytes(path: str, data: bytes) -> None:
+     get_logger().info("WRITE --- %s", path)
+     with open(path, "wb") as file:
+@@ -306,9 +314,9 @@ class _GadgetConfig:
+     def __add_hid(self, desc: str, starter: list[str], start: bool, name: str, remote_wakeup: bool, hid: Hid) -> None:
+         func = f"hid.usb{self.__hid_instance}"
+         func_path = self.__create_function(func)
+-        _write(join(func_path, "function_name"), name)
++        _write_optional(join(func_path, "function_name"), name)
+         _write(join(func_path, "no_out_endpoint"), 1)
+-        _write(join(func_path, "wakeup_on_write"), int(remote_wakeup))
++        _write_optional(join(func_path, "wakeup_on_write"), int(remote_wakeup))
+         _write(join(func_path, "protocol"), hid.protocol)
+         _write(join(func_path, "subclass"), hid.subclass)
+         _write(join(func_path, "report_length"), hid.report_length)
+@@ -338,7 +346,7 @@ class _GadgetConfig:
+         _write(join(func_path, "lun.0/ro"), int(not rw))
+         _write(join(func_path, "lun.0/removable"), int(removable))
+         _write(join(func_path, "lun.0/nofua"), int(not fua))
+-        _write(join(func_path, "lun.0/inquiry_string_cdrom"), inquiry_string_cdrom)
++        _write_optional(join(func_path, "lun.0/inquiry_string_cdrom"), inquiry_string_cdrom)
+         _write(join(func_path, "lun.0/inquiry_string"), inquiry_string_flash)
+         if image_path:
+             _write(join(func_path, "lun.0/file"), image_path)
+diff --git a/kvmd/fstab.py b/kvmd/fstab.py
+index 9305869..f01e015 100644
+--- a/kvmd/fstab.py
++++ b/kvmd/fstab.py
+@@ -60,7 +60,7 @@ def _find_single(part_type: str) -> Partition:
+ 
+ def _find_partitions(part_type: str, single: bool) -> list[Partition]:
+     parts: list[Partition] = []
+-    with open(f"{env.ETC_PREFIX}/etc/fstab") as file:
++    with open(f"{env.ETC_PREFIX}/etc/kvmd/fstab") as file:
+         for line in file.read().split("\n"):
+             line = line.strip()
+             if not line or line.startswith("#"):
