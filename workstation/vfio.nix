@@ -60,7 +60,11 @@ in
       "vfio"
       "vfio_iommu_type1"
     ];
+    # The nvidia module blacklisted nouveau/nvidiafb; with it off, list them here
+    # too, or nouveau loads after boot (vfio-pci wins the cards, but it races).
     boot.blacklistedKernelModules = [
+      "nouveau"
+      "nvidiafb"
       "nvidia"
       "nvidia_drm"
       "nvidia_modeset"
