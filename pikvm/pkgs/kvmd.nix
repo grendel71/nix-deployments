@@ -24,10 +24,19 @@ python314Packages.buildPythonApplication (finalAttrs: {
     ./kvmd-mainline-gadget.patch
     # Release held keys before a switch, and show refusals in the UI.
     ./kvmd-release-on-switch.patch
+    # Give the menus the real navbar height, see mobile.css.
+    ./kvmd-navbar-height.patch
   ];
 
   postPatch = ''
     cp ${./mtviki.py} kvmd/plugins/ugpio/mtviki.py
+    # Upstream's pages have no viewport, so phones lay them out 980px wide.
+    for page in web/{,login/,kvm/,ipmi/,vnc/}index.html; do
+      substituteInPlace $page --replace-fail '<meta charset="utf-8">' \
+        '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    done
+    cat ${./mobile.css} >> web/share/css/x-mobile.css
+
     # Some tools parse their arguments twice and validate this default even when
     # --main-config is given, so the default has to exist.
     substituteInPlace kvmd/apps/__init__.py \

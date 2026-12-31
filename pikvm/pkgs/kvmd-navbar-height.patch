@@ -1,0 +1,19 @@
+diff --git a/web/share/js/wm.js b/web/share/js/wm.js
+index abb9851..7adea7a 100644
+--- a/web/share/js/wm.js
++++ b/web/share/js/wm.js
+@@ -38,6 +38,14 @@ function __WindowManager() {
+ 	/************************************************************************/
+ 
+ 	var __init__ = function() {
++		let el_navbar = $("navbar");
++		if (el_navbar && window.ResizeObserver) {
++			// It wraps to several rows on narrow screens
++			new ResizeObserver(function() {
++				document.documentElement.style.setProperty("--navbar-height", `${el_navbar.offsetHeight}px`);
++			}).observe(el_navbar);
++		}
++
+ 		for (let el of $$("menu-button")) {
+ 			let el_menu = el.parentElement;
+ 			el_menu.querySelector(".menu").tabIndex = -1;

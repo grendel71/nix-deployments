@@ -1,0 +1,112 @@
+
+
+/* ===== pikvm host: fit phone screens, see mobile.css in nix-deployments ===== */
+
+/* Safari zooms the page when a field with smaller text gets the focus */
+input[type=text],
+input[type=password],
+textarea,
+select {
+	font-size: 16px !important;
+}
+
+/* The navbar wraps to several rows on narrow screens */
+ul#navbar li div.menu {
+	max-height: calc(100dvh - var(--navbar-height, 50px) - 5px);
+	box-sizing: border-box;
+}
+@media (max-width: 600px) {
+	ul#navbar li div.menu {
+		position: fixed;
+		top: var(--navbar-height, 50px);
+		left: 0 !important;
+		right: 0 !important;
+		overflow-x: auto;
+		white-space: normal;
+	}
+	/* Fixed widths upstream */
+	div#system-menu,
+	div#msd-menu,
+	div#text-menu {
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+	}
+	div#system-menu td.tip {
+		display: none;
+	}
+}
+
+div#stream-window {
+	min-width: min(400px, 100vw);
+}
+
+/* Index page. The hidden block is about desktop browsers. */
+div.start-box div.start {
+	max-width: 100%;
+}
+div#app-keyboard-warning {
+	display: none;
+}
+
+/* Fit all keys: they capture touches, so the keyboard can't be scrolled */
+@media (max-width: 960px) {
+	div#keyboard-mobile {
+		zoom: 1 !important;
+		padding: 0 3px;
+	}
+	div#keyboard-mobile div.keypad-block {
+		display: block;
+	}
+	div#keyboard-mobile div.keypad-row {
+		gap: 3px;
+		height: auto;
+		margin-bottom: 4px;
+	}
+	div#keyboard-mobile div.spacer,
+	div#keyboard-mobile div.spacer-fixed {
+		display: none;
+	}
+	div#keyboard-mobile div.key {
+		flex: 1 1 0;
+		width: auto !important;
+		min-width: 0;
+		height: 42px;
+		padding: 0 !important;
+		overflow: hidden;
+		text-align: center !important;
+		border-radius: 5px !important;
+	}
+	div#keyboard-mobile div.key.wide-1,
+	div#keyboard-mobile div.key.wide-2,
+	div#keyboard-mobile div.key.wide-3 {
+		flex-grow: 1.4;
+	}
+	div#keyboard-mobile div.key[data-keypad-code=Space] {
+		flex-grow: 3;
+	}
+	div#keyboard-mobile div.small {
+		font-size: 9px;
+	}
+}
+@media (max-width: 960px) and (orientation: portrait) {
+	div#keyboard-mobile div.small {
+		font-size: 8px;
+		letter-spacing: -0.2px;
+	}
+	/* Esc, F1-F12 and the navigation keys take two rows */
+	div#keyboard-mobile div.keypad-row:first-child {
+		flex-wrap: wrap;
+	}
+	div#keyboard-mobile div.keypad-row:first-child div.key {
+		flex-basis: calc(10% - 3px);
+		height: 34px;
+	}
+}
+@media (max-width: 960px) and (orientation: landscape) {
+	div#keyboard-mobile div.key {
+		height: 30px;
+		font-size: 11px;
+		line-height: 1;
+	}
+}
