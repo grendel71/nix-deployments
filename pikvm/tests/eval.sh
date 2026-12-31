@@ -22,6 +22,7 @@ check "web on Wi-Fi" 'networking.firewall.interfaces.wlan0.allowedTCPPorts' '. =
 check "web on Ethernet" 'networking.firewall.interfaces.end0.allowedTCPPorts' '. == [80, 443]'
 check "web not open everywhere" 'networking.firewall.allowedTCPPorts' 'index(80) == null and index(443) == null'
 check "web is IPv4 only (Wi-Fi has a public IPv6 address)" 'services.nginx.virtualHosts.pikvm.listenAddresses' '. == ["0.0.0.0"]'
+check "phone console has no API access of its own" 'services.nginx.virtualHosts.pikvm.locations' '[to_entries[] | select(.key | startswith("/m")) | .value.proxyPass] == [null]'
 check "ssh stays open" 'networking.firewall.allowedTCPPorts' 'index(22) != null'
 check "EDID is still loaded" 'services.udev.extraRules' 'contains("--set-edid")'
 check "plaintext password is not deployed" 'sops.secrets' 'has("kvmd-admin-password") | not'

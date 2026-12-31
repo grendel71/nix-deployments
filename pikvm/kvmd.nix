@@ -19,6 +19,7 @@ let
 
   ustreamer = pkgs.callPackage ./pkgs/ustreamer.nix { };
   kvmd = pkgs.callPackage ./pkgs/kvmd.nix { inherit ustreamer; };
+  touch = pkgs.callPackage ./pkgs/touch.nix { };
   share = "${kvmd}/share/kvmd";
 
   msdDir = "/var/lib/kvmd/msd";
@@ -324,6 +325,18 @@ in
         client_max_body_size 4k;
         include ${nginxConfig}/kvmd.ctx-server.conf;
       '';
+      # Phone console. Only static files, with its own login form. Everything
+      # it does goes through the API, which checks the login.
+      locations."= /m".return = "302 /m/";
+      locations."/m/" = {
+        alias = "${touch}/";
+        extraConfig = ''
+          auth_request off;
+          include ${nginxConfig}/loc-nocache.conf;
+          add_header Content-Security-Policy "default-src 'self'; connect-src 'self' wss://$host; frame-ancestors 'none'; base-uri 'none'";
+          add_header X-Content-Type-Options nosniff;
+        '';
+      };
     };
   };
 
