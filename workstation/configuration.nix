@@ -9,6 +9,7 @@
   imports = [
     ./base.nix
     ./nvidia.nix
+    ./vfio.nix
     ./llama.nix
     ./nix-cache.nix
     ./proxmox.nix
@@ -23,6 +24,10 @@
   # Strata and llama.cpp stay configured but off: the GPUs are being freed for
   # passthrough to a Talos worker VM. Set back to "strata" to serve again.
   workstation.llama.engine = "none";
+
+  # Both GTX 1070s are bound to vfio-pci for a Talos worker VM (vfio.nix).
+  # To give them back to the host: "host" here and an engine above.
+  workstation.gpu.mode = "vfio";
 
   networking.hostName = "workstation";
 
