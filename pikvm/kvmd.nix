@@ -1,4 +1,5 @@
-# PiKVM web console: https://10.0.0.147 (rack Wi-Fi only), user "admin".
+# PiKVM web console, user "admin": https://10.0.0.147 (rack Wi-Fi) or
+# https://192.168.1.165 (Ethernet, address from DHCP).
 # Password: sops -d --extract '["kvmd-admin-password"]' secrets/pikvm.yaml
 #
 # GPIO 23 and 24 belong to the MT-VIKI switch. kvmd's own ATX defaults would
@@ -23,6 +24,7 @@ let
   msdDir = "/var/lib/kvmd/msd";
   pstDir = "/var/lib/kvmd/pst";
   tlsDir = "/var/lib/kvmd-tls";
+  altNames = "DNS:pikvm,IP:10.0.0.147,IP:192.168.1.165";
   noop = [ "${pkgs.coreutils}/bin/true" ];
 
   # The I2C bus number in the bridge's name changes between boots.
@@ -292,11 +294,13 @@ in
       };
       script = ''
         cd ${tlsDir}
-        if [[ ! -s server.key ]] || ! openssl x509 -in server.crt -noout -checkend 2592000; then
+        if [[ ! -s server.key || $(cat names 2>/dev/null) != "${altNames}" ]] \
+          || ! openssl x509 -in server.crt -noout -checkend 2592000; then
           openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc \
             -days 825 -subj "/CN=pikvm" \
-            -addext "subjectAltName=DNS:pikvm,IP:10.0.0.147" \
+            -addext "subjectAltName=${altNames}" \
             -keyout server.key -out server.crt
+          echo "${altNames}" > names
         fi
         chown root:nginx . server.key server.crt
         chmod 0750 .
@@ -323,9 +327,11 @@ in
     };
   };
 
-  # Rack Wi-Fi only.
-  networking.firewall.interfaces.wlan0.allowedTCPPorts = [
-    80
-    443
-  ];
+  # Rack Wi-Fi and Ethernet, not other interfaces.
+  networking.firewall.interfaces = lib.genAttrs [ "wlan0" "end0" ] (_: {
+    allowedTCPPorts = [
+      80
+      443
+    ];
+  });
 }
