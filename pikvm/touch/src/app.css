@@ -41,6 +41,7 @@ button.quiet{background:transparent;font-size:15px;white-space:nowrap}
 .field,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--cap);border:1px solid var(--line);border-radius:9px;padding:11px 12px;user-select:text;-webkit-user-select:text}
 textarea{resize:none}
 .key{padding:0 2px;font-size:15px}
+.grid4 .key{font-size:13px}
 .key[aria-pressed=true]{background:var(--vga);color:var(--on-vga);border-color:var(--vga)}
 .keys{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:8px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
