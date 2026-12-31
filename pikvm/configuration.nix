@@ -45,10 +45,7 @@ in
     '';
   };
 
-  environment.systemPackages = with pkgs; [
-    firefox
-    vim
-  ];
+  environment.systemPackages = [ pkgs.vim ];
 
   time.timeZone = "America/New_York";
 
@@ -105,15 +102,11 @@ in
   # Generating the NixOS manual is slow on the Pi.
   documentation.nixos.enable = false;
 
-  services.xserver.enable = true;
-  services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
-
-  # GNOME enables PipeWire, which conflicts with the PulseAudio daemon; PipeWire
-  # serves PulseAudio clients itself.
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    pulse.enable = true;
+  # Keep the headless KVM reachable even when the local console is idle.
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = false;
+    AllowHibernation = false;
+    AllowHybridSleep = false;
+    AllowSuspendThenHibernate = false;
   };
 }
