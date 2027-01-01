@@ -16,7 +16,6 @@ check() {
   fi
 }
 
-check "standalone gadget is off" 'systemd.services.pikvm-hid.enable' '. == false'
 check "kvmd-otg owns the gadget" 'systemd.services.kvmd-otg.enable' '. == true'
 check "web on Wi-Fi" 'networking.firewall.interfaces.wlan0.allowedTCPPorts' '. == [80, 443]'
 check "web on Ethernet" 'networking.firewall.interfaces.end0.allowedTCPPorts' '. == [80, 443]'

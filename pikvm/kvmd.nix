@@ -13,7 +13,11 @@
 let
   # Names shown next to the port buttons. Only add hosts that were verified.
   hosts = {
-    "6" = "pve3";
+    "1" = "pve dell";
+    "2" = "truenas";
+    "3" = "router";
+    "4" = "pve3";
+    "5" = "workstation";
   };
   ports = map toString (lib.range 1 8);
 

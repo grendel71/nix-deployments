@@ -1,8 +1,4 @@
-{
-  pkgs,
-  config,
-  ...
-}:
+{ pkgs, ... }:
 let
   # Advertise 1280x720p60 (74.25 MHz) within the two-lane CSI bandwidth.
   # The bridge needs an EDID before it asserts HDMI hotplug.
@@ -16,8 +12,6 @@ let
     00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 10
     00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01
   '';
-  standalone = !(config.systemd.services ? kvmd || config.systemd.services ? kvmd-otg);
-  hid = pkgs.writeShellScript "pikvm-hid" (builtins.readFile ./hid.sh);
 in
 {
   services.udev.extraRules = ''
@@ -40,37 +34,11 @@ in
     "bcm2835_unicam"
   ];
 
-  # kvmd-otg must have exclusive ownership when installed.
-  systemd.services.pikvm-hid = {
-    description = "Pi 4 USB-C boot keyboard and mouse";
-    enable = standalone;
-    wantedBy = [ "multi-user.target" ];
-    requires = [ "sys-kernel-config.mount" ];
-    after = [
-      "sys-kernel-config.mount"
-      "systemd-modules-load.service"
-    ];
-    conflicts = [
-      "kvmd.service"
-      "kvmd-otg.service"
-    ];
-    before = [
-      "kvmd.service"
-      "kvmd-otg.service"
-    ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${hid} start";
-      ExecStopPost = "${hid} stop";
-    };
-  };
-
   environment.systemPackages = with pkgs; [
     v4l-utils
     usbutils
     (writeShellScriptBin "pikvm-diagnose" ''
-      systemctl --no-pager status pikvm-hid.service
+      systemctl --no-pager status kvmd-otg.service
       for udc in /sys/class/udc/*; do
         [ -e "$udc" ] || { echo "No USB device controller"; break; }
         echo "$udc: $(cat "$udc/state") ($(cat "$udc/current_speed"))"
